@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 
 from apps.products.models import Product
+from apps.core.translation import translate
 
 from .forms import ReviewForm
 from .services import create_or_update_review, user_can_review
@@ -34,13 +35,13 @@ def review_add(request):
         )
 
     if product is None:
-        messages.error(request, "We couldn't find that product.")
+        messages.error(request, translate("We couldn't find that product."))
         return redirect("products:list")
 
     if not user_can_review(request.user, product):
         messages.error(
             request,
-            "You can only review products you've purchased.",
+            translate("You can only review products you've purchased."),
         )
         return redirect(product.get_absolute_url() + "#reviews")
 
@@ -52,7 +53,7 @@ def review_add(request):
             comment=form.cleaned_data["comment"],
             image=request.FILES.get("image"),
         )
-        messages.success(request, "Thank you! Your review has been saved.")
+        messages.success(request, translate("Thank you! Your review has been saved."))
     else:
         for _field, errors in form.errors.items():
             for error in errors:

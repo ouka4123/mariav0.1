@@ -4,6 +4,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
+from apps.core.translation import translate
 from apps.products.models import Product
 
 from . import services
@@ -15,17 +16,8 @@ def _redirect_back(request, fallback="cart:index"):
 
 @require_http_methods(["GET", "POST"])
 def index(request):
-    """Full cart page with line items and live totals."""
-    cart = services.get_or_create_cart(request)
-    items = services.get_cart_items(cart)
-    totals = services.cart_totals(cart, items)
-    context = {
-        "cart": cart,
-        "items": items,
-        "cart_count": services.cart_count(cart),
-        **totals,
-    }
-    return render(request, "cart/cart_index.html", context)
+    """Redirect cart page directly to checkout."""
+    return redirect("orders:checkout")
 
 
 @require_http_methods(["POST"])
@@ -36,7 +28,7 @@ def add(request):
             pk=request.POST.get("product_id"), is_active=True
         )
     except (Product.DoesNotExist, ValueError, TypeError):
-        messages.error(request, "Product not found.")
+        messages.error(request, translate("Product not found."))
         return redirect("products:list")
 
     try:
@@ -78,7 +70,7 @@ def add(request):
                 "message": f"{product.name} added to your cart.",
             }
         )
-    messages.success(request, f"{product.name} added to your cart.")
+        messages.success(request, f"{product.name} {translate('added to your cart.')}")
     return redirect("cart:index")
 
 
@@ -93,10 +85,10 @@ def update(request):
     try:
         item_id = int(request.POST.get("item_id"))
     except (TypeError, ValueError):
-        messages.error(request, "Invalid cart item.")
+        messages.error(request, translate("Invalid cart item."))
         return redirect("cart:index")
     if not cart.items.filter(pk=item_id).exists():
-        messages.error(request, "Item not found in your cart.")
+        messages.error(request, translate("Item not found in your cart."))
         return redirect("cart:index")
 
     try:
@@ -105,7 +97,7 @@ def update(request):
         quantity = 1
 
     services.update_quantity(cart, item_id, quantity)
-    messages.success(request, "Cart updated.")
+    messages.success(request, translate("Cart updated."))
 
     if request.GET.get("partial"):
         return _render_cart_content(request, cart)
@@ -122,9 +114,9 @@ def remove(request):
         item_id = None
     if item_id and cart.items.filter(pk=item_id).exists():
         services.remove_item(cart, item_id)
-        messages.success(request, "Item removed from your cart.")
+        messages.success(request, translate("Item removed from your cart."))
     else:
-        messages.error(request, "Item not found in your cart.")
+        messages.error(request, translate("Item not found in your cart."))
 
     if request.GET.get("partial"):
         return _render_cart_content(request, cart)
@@ -148,7 +140,7 @@ def apply_coupon(request):
 def remove_coupon(request):
     cart = services.get_or_create_cart(request)
     services.remove_coupon(cart)
-    messages.success(request, "Coupon removed.")
+    messages.success(request, translate("Coupon removed."))
     if request.GET.get("partial"):
         return _render_cart_content(request, cart)
     return redirect("cart:index")

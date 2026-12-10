@@ -7,7 +7,32 @@ document.addEventListener("DOMContentLoaded", function () {
     initQuickAdd();
     initWhatsAppFab();
     initDealsCarousel();
+    initThemeSwitcher();
 });
+
+function initThemeSwitcher() {
+    var switcher = document.getElementById("qm-theme-switcher");
+    if (!switcher) return;
+
+    function applyTheme(themeName) {
+        document.documentElement.setAttribute("data-theme", themeName);
+        try {
+            localStorage.setItem("maira_demo_theme", themeName);
+        } catch (e) {}
+        switcher.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+            btn.classList.toggle("active", btn.getAttribute("data-set-theme") === themeName);
+        });
+    }
+
+    var current = document.documentElement.getAttribute("data-theme") || "emerald-gold";
+    applyTheme(current);
+
+    switcher.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-set-theme]");
+        if (!btn) return;
+        applyTheme(btn.getAttribute("data-set-theme"));
+    });
+}
 
 function initDealsCarousel() {
     var track = document.getElementById("qm-deals-track");

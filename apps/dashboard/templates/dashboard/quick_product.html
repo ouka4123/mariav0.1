@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static core_tags %}
 
-{% block title %}Quick Add Product — Manager{% endblock %}
+{% block title %}{{ 'Quick Add Product'|tr }} — {{ 'Manager'|tr }}{% endblock %}
 
 {% block main_classes %}container px-3 my-3{% endblock %}
 
 {% block content %}
 <div class="d-flex align-items-center justify-content-between mb-3">
     <div>
-        <span class="qm-eyebrow">Manager Mode</span>
-        <h1 class="qm-page-title mb-0">Quick Add Product</h1>
+        <span class="qm-eyebrow">{{ 'Manager Mode'|tr }}</span>
+        <h1 class="qm-page-title mb-0">{{ 'Quick Add Product'|tr }}</h1>
     </div>
-    <a href="{% url 'dashboard:admin' %}" class="btn btn-sm btn-outline-dark rounded-pill px-3">Stats</a>
+    <a href="{% url 'dashboard:admin' %}" class="btn btn-sm btn-outline-dark rounded-pill px-3">{{ 'Stats'|tr }}</a>
 </div>
 
 <div class="qm-quick-product-layout">
@@ -26,27 +26,27 @@
     <div class="mb-3 text-center">
         <div id="qm-preview-box" class="mx-auto mb-2 d-flex align-items-center justify-content-center rounded-4 overflow-hidden border"
              style="width: 140px; height: 140px; background: #f7f4ee; border-color: rgba(212,175,55,0.35) !important;">
-            <img id="qm-preview-img" src="{% static 'img/placeholder.svg' %}" alt="Preview" class="w-100 h-100" style="object-fit: cover;">
+            <img id="qm-preview-img" src="{% static 'img/placeholder.svg' %}" alt="{{ 'Preview'|tr }}" class="w-100 h-100" style="object-fit: cover;">
         </div>
-        <label for="{{ form.main_image.id_for_label }}" class="qm-label">Product Photo</label>
+        <label for="{{ form.main_image.id_for_label }}" class="qm-label">{{ 'Product Photo'|tr }}</label>
         {{ form.main_image }}
         {{ form.main_image.errors }}
     </div>
 
     <div class="mb-2">
-        <label for="{{ form.name.id_for_label }}" class="qm-label">Product Name *</label>
+        <label for="{{ form.name.id_for_label }}" class="qm-label">{{ 'Product Name *'|tr }}</label>
         {{ form.name }}
         {{ form.name.errors }}
     </div>
 
     <div class="row g-2 mb-2">
         <div class="col-6">
-            <label for="{{ form.category.id_for_label }}" class="qm-label">Category *</label>
+            <label for="{{ form.category.id_for_label }}" class="qm-label">{{ 'Category *'|tr }}</label>
             {{ form.category }}
             {{ form.category.errors }}
         </div>
         <div class="col-6">
-            <label for="{{ form.new_category_name.id_for_label }}" class="qm-label">Or New Category</label>
+            <label for="{{ form.new_category_name.id_for_label }}" class="qm-label">{{ 'Or New Category'|tr }}</label>
             {{ form.new_category_name }}
             {{ form.new_category_name.errors }}
         </div>
@@ -54,12 +54,12 @@
 
     <div class="row g-2 mb-2">
         <div class="col-6">
-            <label for="{{ form.price.id_for_label }}" class="qm-label">Price (MAD) *</label>
+            <label for="{{ form.price.id_for_label }}" class="qm-label">{{ 'Price (MAD) *'|tr }}</label>
             {{ form.price }}
             {{ form.price.errors }}
         </div>
         <div class="col-6">
-            <label for="{{ form.discount_price.id_for_label }}" class="qm-label">Promo Price</label>
+            <label for="{{ form.discount_price.id_for_label }}" class="qm-label">{{ 'Promo Price'|tr }}</label>
             {{ form.discount_price }}
             {{ form.discount_price.errors }}
         </div>
@@ -67,38 +67,38 @@
 
     <div class="row g-2 mb-3">
         <div class="col-5">
-            <label for="{{ form.quantity.id_for_label }}" class="qm-label">Stock *</label>
+            <label for="{{ form.quantity.id_for_label }}" class="qm-label">{{ 'Stock *'|tr }}</label>
             {{ form.quantity }}
             {{ form.quantity.errors }}
         </div>
         <div class="col-7">
-            <label for="{{ form.material.id_for_label }}" class="qm-label">Material</label>
+            <label for="{{ form.material.id_for_label }}" class="qm-label">{{ 'Material'|tr }}</label>
             {{ form.material }}
         </div>
     </div>
 
     <div class="mb-3">
-        <label for="{{ form.short_description.id_for_label }}" class="qm-label">Short highlight</label>
+        <label for="{{ form.short_description.id_for_label }}" class="qm-label">{{ 'Short highlight'|tr }}</label>
         {{ form.short_description }}
     </div>
 
-    <div class="qm-section-label mb-2">Quick Tags</div>
+    <div class="qm-section-label mb-2">{{ 'Quick Tags'|tr }}</div>
     <div class="d-flex flex-wrap gap-2 mb-3">
-        <label class="qm-chip">{{ form.gold_plated }} Gold Plated</label>
-        <label class="qm-chip">{{ form.stainless_steel }} Stainless Steel</label>
-        <label class="qm-chip">{{ form.waterproof }} Waterproof</label>
-        <label class="qm-chip">{{ form.tarnish_resistant }} Tarnish-resistant</label>
-        <label class="qm-chip">{{ form.is_new }} New</label>
-        <label class="qm-chip">{{ form.best_seller }} Best Seller</label>
-        <label class="qm-chip">{{ form.featured }} Featured</label>
+        <label class="qm-chip">{{ form.gold_plated }} {{ 'Gold Plated'|tr }}</label>
+        <label class="qm-chip">{{ form.stainless_steel }} {{ 'Stainless Steel'|tr }}</label>
+        <label class="qm-chip">{{ form.waterproof }} {{ 'Waterproof'|tr }}</label>
+        <label class="qm-chip">{{ form.tarnish_resistant }} {{ 'Tarnish-resistant'|tr }}</label>
+        <label class="qm-chip">{{ form.is_new }} {{ 'New'|tr }}</label>
+        <label class="qm-chip">{{ form.best_seller }} {{ 'Best Seller'|tr }}</label>
+        <label class="qm-chip">{{ form.featured }} {{ 'Featured'|tr }}</label>
     </div>
 
     <div class="d-grid gap-2">
         <button type="submit" name="action" value="add_another" class="btn btn-dark qm-cta-btn">
-            ✓ Publish &amp; Add Another
+            ✓ {{ 'Publish & Add Another'|tr }}
         </button>
         <button type="submit" name="action" value="view" class="btn btn-outline-dark qm-cta-btn">
-            Publish &amp; View in Shop
+            {{ 'Publish & View in Shop'|tr }}
         </button>
     </div>
 </form>
@@ -106,13 +106,13 @@
 <div class="qm-quick-stock">
 {# Quick Stock & Active Manager List #}
 <div class="d-flex align-items-center justify-content-between mb-2">
-    <span class="qm-section-label">Quick Stock Control</span>
-    <span class="small text-muted">Latest 15</span>
+    <span class="qm-section-label">{{ 'Quick Stock Control'|tr }}</span>
+    <span class="small text-muted">{{ 'Latest 15'|tr }}</span>
 </div>
 
 <form method="get" class="qm-search-bar mb-2">
-    <input type="search" name="q" value="{{ query }}" class="form-control qm-search-input" placeholder="Find product or SKU...">
-    <button type="submit" class="qm-search-btn" aria-label="Search">
+    <input type="search" name="q" value="{{ query }}" class="form-control qm-search-input" placeholder="{{ 'Find product or SKU...'|tr }}">
+    <button type="submit" class="qm-search-btn" aria-label="{{ 'Search'|tr }}">
         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </button>
 </form>
@@ -130,8 +130,8 @@
             <div class="flex-grow-1 min-w-0">
                 <div class="fw-semibold small text-truncate">{{ item.name }}</div>
                 <div class="text-muted" style="font-size: 0.72rem;">
-                    {{ item.current_price|floatformat:0 }} MAD · Stock: <strong>{{ item.quantity }}</strong>
-                    {% if not item.is_active %}· <span class="text-danger">Hidden</span>{% endif %}
+                    {{ item.current_price|floatformat:0 }} MAD · {{ 'Stock'|tr }}: <strong>{{ item.quantity }}</strong>
+                    {% if not item.is_active %}· <span class="text-danger">{{ 'Hidden'|tr }}</span>{% endif %}
                 </div>
             </div>
             <div class="d-flex align-items-center gap-1 flex-shrink-0">
@@ -149,13 +149,13 @@
                     {% csrf_token %}
                     <input type="hidden" name="toggle_active" value="1">
                     <button type="submit" class="btn btn-sm {% if item.is_active %}btn-dark{% else %}btn-outline-secondary{% endif %} rounded-3 px-2" style="min-height: 32px; font-size: 0.7rem;">
-                        {% if item.is_active %}Live{% else %}Off{% endif %}
+                        {% if item.is_active %}{{ 'Live'|tr }}{% else %}{{ 'Off'|tr }}{% endif %}
                     </button>
                 </form>
             </div>
         </div>
     {% empty %}
-        <div class="p-3 text-center small text-muted">No products yet.</div>
+        <div class="p-3 text-center small text-muted">{{ 'No products yet.'|tr }}</div>
     {% endfor %}
 </div>
 </div>

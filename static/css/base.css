@@ -15,6 +15,43 @@
     --maira-sans: "Jost", "Segoe UI", Helvetica, Arial, sans-serif;
 }
 
+/* ---------- Arabic / RTL support ---------- */
+html[dir="rtl"] body {
+    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+    letter-spacing: 0;
+}
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4,
+html[dir="rtl"] .hero-title,
+html[dir="rtl"] .section-title,
+html[dir="rtl"] .brand-logo {
+    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+}
+html[dir="rtl"] .text-end { text-align: left !important; }
+html[dir="rtl"] .text-start { text-align: right !important; }
+html[dir="rtl"] .qm-language-form { margin-left: 0.25rem; margin-right: 0; }
+html[dir="rtl"] .qm-sticky-cart-cta { transform: scaleX(-1); }
+
+.qm-language-form { margin-right: 0.25rem; }
+.qm-language-btn {
+    border: 1px solid rgba(140, 106, 29, 0.28);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.62);
+    color: var(--maira-accent);
+    font-size: 0.68rem;
+    font-weight: 700;
+    min-width: 2.8rem;
+    padding: 0.35rem 0.55rem;
+    cursor: pointer;
+}
+.qm-language-btn:hover,
+.qm-language-btn:focus-visible {
+    background: var(--maira-accent);
+    color: #fff;
+}
+
 html, body {
     overflow-x: clip;
 }
@@ -2653,101 +2690,60 @@ main {
     color: #f6e7b2;
 }
 
-.qm-wa-fab {
+/* ── Floating WhatsApp Widget ───────────────────────────────── */
+.qm-whatsapp-widget {
     position: fixed;
-    right: 16px;
-    bottom: calc(128px + env(safe-area-inset-bottom, 0px));
-    z-index: 1036;
+    right: max(16px, calc(50% - 224px)); /* 16px inset from the 480px shell edge */
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)); /* clear 62px nav + 16px gap */
+    z-index: 1040; /* above cart bar (1034) and bottom bar (1035), below toasts (1090) */
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    padding: 0 20px 0 34px;
-    border-radius: 999px;
-    border: 1px solid rgba(37, 211, 102, 0.5);
-    background: #fff;
-    color: #1c1917;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    overflow: hidden;
-    isolation: isolate;
-    box-shadow: 0 10px 24px rgba(28, 25, 23, 0.16);
-    -webkit-tap-highlight-color: transparent;
-    transition: color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, padding-left 0.28s ease;
-}
-
-.qm-wa-fab-fill {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: #25d366;
-    clip-path: circle(5px at 23px 50%);
-    transition: clip-path 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.qm-wa-fab-content {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-}
-
-.qm-wa-fab-label {
-    display: inline-block;
-    transition: transform 0.28s ease;
-}
-
-.qm-wa-fab-arrow {
-    width: 0;
-    opacity: 0;
-    overflow: hidden;
-    transform: translateX(-6px);
-    transition: width 0.28s ease, opacity 0.28s ease, transform 0.28s ease;
-}
-
-.qm-wa-fab:hover,
-.qm-wa-fab:focus-visible,
-.qm-wa-fab.is-clicked {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #25D366 0%, #1EBE57 100%);
     color: #fff;
-    border-color: #1aa34a;
-    padding-left: 24px;
-    box-shadow: 0 12px 28px rgba(37, 211, 102, 0.4);
+    text-decoration: none;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 10px 26px rgba(13, 56, 41, 0.28), 0 0 0 4px rgba(37, 211, 102, 0.14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+.qm-whatsapp-widget:hover,
+.qm-whatsapp-widget:focus {
+    background: linear-gradient(135deg, #20BA56 0%, #199E49 100%);
+    color: #fff;
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 14px 30px rgba(13, 56, 41, 0.34), 0 0 0 6px rgba(37, 211, 102, 0.22);
+}
+.qm-whatsapp-widget:focus-visible {
+    outline: 3px solid #1c1917;
+    outline-offset: 3px;
+}
+.qm-whatsapp-widget .qm-whatsapp-icon {
+    width: 30px;
+    height: 30px;
 }
 
-.qm-wa-fab:hover .qm-wa-fab-fill,
-.qm-wa-fab:focus-visible .qm-wa-fab-fill,
-.qm-wa-fab.is-clicked .qm-wa-fab-fill {
-    clip-path: circle(150% at 23px 50%);
+/* Lift above the sticky cart bar whenever it is visible (server- or JS-driven). */
+.qm-app-shell:has(#qm-sticky-cart:not(.d-none)) .qm-whatsapp-widget {
+    bottom: calc(122px + env(safe-area-inset-bottom, 0px)); /* cart bar top ~106px + 16px gap */
 }
 
-.qm-wa-fab:hover .qm-wa-fab-label,
-.qm-wa-fab:focus-visible .qm-wa-fab-label,
-.qm-wa-fab.is-clicked .qm-wa-fab-label {
-    transform: translateX(2px);
+/* Let the footer / last card scroll clear of the widget. */
+.qm-app-shell:has(.qm-whatsapp-widget) {
+    padding-bottom: 200px;
 }
 
-.qm-wa-fab:hover .qm-wa-fab-arrow,
-.qm-wa-fab:focus-visible .qm-wa-fab-arrow,
-.qm-wa-fab.is-clicked .qm-wa-fab-arrow {
-    width: 18px;
-    opacity: 1;
-    transform: translateX(0);
+.qm-whatsapp-cta .qm-whatsapp-icon {
+    width: 16px;
+    height: 16px;
 }
-
-.qm-wa-fab:active {
-    transform: scale(0.98);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .qm-wa-fab,
-    .qm-wa-fab-fill,
-    .qm-wa-fab-label,
-    .qm-wa-fab-arrow {
-        transition-duration: 0.01ms;
-    }
+.qm-whatsapp-cta:focus-visible {
+    outline: 3px solid #1c1917;
+    outline-offset: 2px;
 }
 
 /* Search & Category Chips */
@@ -3051,17 +3047,6 @@ main {
     background: #faf7f0;
 }
 
-.qm-whatsapp-soon-note {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: rgba(37, 211, 102, 0.1);
-    color: #15803d;
-    border: 1px dashed rgba(37, 211, 102, 0.45);
-}
-
 /* Horizontal Pack Strip */
 .qm-pack-card {
     flex: 0 0 210px;
@@ -3323,4 +3308,213 @@ main {
     .qm-deal-media img {
         transition: none;
     }
+}
+
+/* ── Modern Product Card Polish ─────────────────────────────── */
+.qm-product-card {
+    border-radius: var(--qm-radius-lg, 18px);
+    overflow: hidden;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.qm-product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--qm-shadow-md);
+}
+.qm-product-card img {
+    transition: transform 0.35s ease;
+    object-fit: cover;
+}
+.qm-product-card:hover img {
+    transform: scale(1.04);
+}
+.qm-product-card .btn,
+.qm-product-card button[type="submit"] {
+    border-radius: var(--qm-radius-md, 12px);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+/* ── Package Show Footer (Mobile & Desktop Fit) ─────────────── */
+.package-show-foot {
+    width: 100%;
+    gap: 0.75rem !important;
+}
+@media (max-width: 575.98px) {
+    .package-show-foot {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+    .package-show-foot .btn,
+    .package-show-foot a,
+    .package-show-foot button {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+    }
+}
+@media (min-width: 576px) {
+    .package-show-foot {
+        flex-wrap: nowrap !important;
+    }
+}
+
+/* ── Package Show Card & Footer Alignment (Silk Upgrade) ────── */
+.package-show-card .badge,
+.package-show-card [class*="save"] {
+    position: static;
+    display: inline-block;
+    margin-bottom: 0.65rem;
+}
+@media (max-width: 991.98px) {
+    .package-show-foot {
+        justify-content: center !important;
+        text-align: center;
+    }
+    .package-show-foot > * {
+        justify-content: center;
+    }
+}
+@media (min-width: 992px) {
+    .package-show-foot {
+        justify-content: flex-end !important;
+        margin-left: auto;
+        gap: 1rem !important;
+    }
+}
+
+/* ── Modern Framed Split Presentation for .package-show-media ─ */
+.package-show {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1rem;
+    min-height: auto !important;
+}
+.package-show-media {
+    position: relative !important;
+    inset: auto !important;
+    width: 100%;
+    height: 220px;
+    border-radius: var(--qm-radius-md, 14px);
+    overflow: hidden;
+    border: 1px solid var(--qm-border);
+    box-shadow: var(--qm-shadow-sm);
+}
+.package-show-media::after {
+    background: linear-gradient(180deg, rgba(10, 10, 12, 0) 55%, rgba(10, 10, 12, 0.25) 100%) !important;
+}
+@media (min-width: 992px) {
+    .package-show {
+        grid-template-columns: 42% minmax(0, 1fr);
+        align-items: stretch;
+        gap: 1.5rem;
+        padding: 1.25rem;
+    }
+    .package-show-media {
+        height: 100%;
+        min-height: 260px;
+    }
+}
+
+/* ── Remove Black Background on .package-show (Match Global Silk Theme) ─ */
+.package-show {
+    background: var(--qm-surface) !important;
+    backdrop-filter: var(--qm-glass-blur, blur(18px) saturate(160%));
+    -webkit-backdrop-filter: var(--qm-glass-blur, blur(18px) saturate(160%));
+    border: 1px solid var(--qm-border) !important;
+    border-radius: var(--qm-radius-lg, 18px) !important;
+    box-shadow: var(--qm-glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.55)), var(--qm-shadow-md) !important;
+    color: var(--qm-ink) !important;
+}
+.package-show-glow {
+    display: none !important;
+}
+.package-show .package-show-body,
+.package-show .package-show-content,
+.package-show p,
+.package-show span,
+.package-show small {
+    color: var(--qm-ink) !important;
+}
+
+/* ── Option 2: Editorial Lookbook (Alternating Split Rows) ──── */
+@media (min-width: 992px) {
+    .package-show:nth-child(even) {
+        grid-template-columns: minmax(0, 1fr) 44%;
+    }
+    .package-show:nth-child(even) .package-show-media {
+        order: 2;
+    }
+    .package-show:nth-child(even) > :not(.package-show-media) {
+        order: 1;
+    }
+}
+
+/* ── Keep .package-show content in grid flow (not absolute over photo) ─ */
+.package-show > :not(.package-show-media) {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.5rem 0.75rem !important;
+}
+
+/* ── Package Show Title, Price & Previous Price Contrast ────── */
+.package-show h2,
+.package-show h3,
+.package-show h4,
+.package-show .package-show-title {
+    color: var(--qm-ink, #1C1917) !important;
+}
+.package-show .package-show-price,
+.package-show-foot strong,
+.package-show-foot .fw-bold,
+.package-show-foot [class*="price"] {
+    color: var(--qm-accent, #8C6A1D) !important;
+}
+.package-show del,
+.package-show s,
+.package-show .text-decoration-line-through,
+.package-show-foot del,
+.package-show-foot s {
+    color: var(--qm-ink-muted, #6B655E) !important;
+    text-decoration-color: #DC2626 !important;
+}
+
+/* ── Link Colors: Black Default, Gold on Hover ──────────────── */
+.package-show a:not(.btn),
+.qm-card a:not(.btn),
+.card a:not(.btn) {
+    color: #1C1917 !important;
+    transition: color 0.18s ease;
+}
+.package-show a:not(.btn):hover,
+.package-show a:not(.btn):focus,
+.qm-card a:not(.btn):hover,
+.qm-card a:not(.btn):focus,
+.card a:not(.btn):hover,
+.card a:not(.btn):focus {
+    color: #D4AF37 !important;
+}
+
+/* ── Fast Command Heading: Black ────────────────────────────── */
+.qm-page-title {
+    color: #1C1917 !important;
+}
+
+/* ── RTL Mobile Bottom Nav Fix ──────────────────────────────── */
+html[dir="rtl"] .mobile-bottom-nav,
+html[dir="rtl"] .mobile-bottom-bar,
+html[dir="rtl"] .qm-bottom-bar {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 480px;
+    margin-inline: auto;
+    direction: rtl;
 }

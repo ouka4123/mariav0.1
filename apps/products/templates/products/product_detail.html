@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static core_tags %}
 
 {% block title %}{{ product.name }} — Maira Bijouterie{% endblock %}
 
@@ -7,7 +7,7 @@
 
 {% block content %}
 <div class="mb-2">
-    <a href="{% url 'home:index' %}" class="small text-decoration-none text-muted">← Back to QuickMarket</a>
+    <a href="{% url 'home:index' %}" class="small text-decoration-none text-muted">← {{ 'Back to QuickMarket'|tr }}</a>
 </div>
 
 <div class="qm-pdp-grid">
@@ -29,7 +29,7 @@
                 <button type="button" class="btn p-0 border rounded-3 overflow-hidden flex-shrink-0"
                         style="width: 56px; height: 56px;"
                         onclick="document.getElementById('productMainImg').src='{{ image.url }}';"
-                        aria-label="View photo {{ forloop.counter }}">
+                        aria-label="{{ 'View photo'|tr }} {{ forloop.counter }}">
                     <img src="{{ image.url }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ product.name }}">
                 </button>
             {% endfor %}
@@ -64,10 +64,10 @@
 
     <div class="d-flex flex-wrap gap-1 mb-3">
         {% if product.material %}<span class="qm-pill qm-pill-gold">{{ product.material.name }}</span>{% endif %}
-        {% if product.waterproof %}<span class="qm-pill qm-pill-gold">💧 Waterproof</span>{% endif %}
-        {% if product.tarnish_resistant %}<span class="qm-pill qm-pill-gold">✨ Tarnish-resistant</span>{% endif %}
-        {% if product.gold_plated %}<span class="qm-pill qm-pill-gold">24K Gold Plated</span>{% endif %}
-        {% if product.stainless_steel %}<span class="qm-pill qm-pill-gold">Stainless Steel</span>{% endif %}
+        {% if product.waterproof %}<span class="qm-pill qm-pill-gold">💧 {{ 'Waterproof'|tr }}</span>{% endif %}
+        {% if product.tarnish_resistant %}<span class="qm-pill qm-pill-gold">✨ {{ 'Tarnish-resistant'|tr }}</span>{% endif %}
+        {% if product.gold_plated %}<span class="qm-pill qm-pill-gold">24K {{ 'Gold Plated'|tr }}</span>{% endif %}
+        {% if product.stainless_steel %}<span class="qm-pill qm-pill-gold">{{ 'Stainless Steel'|tr }}</span>{% endif %}
     </div>
 
     {# Add to Cart & Fast Command Form #}
@@ -82,43 +82,51 @@
         {% endif %}
 
         <div class="d-flex align-items-center gap-2 mb-3">
-            <label for="quantity" class="qm-label mb-0">Qty</label>
+                <label for="quantity" class="qm-label mb-0">{{ 'Qty'|tr }}</label>
             <input type="number" id="quantity" name="quantity" class="form-control qm-input text-center" min="1" value="1" style="width: 90px;">
             <span class="small text-muted ms-auto">
-                {% if product.in_stock %}In stock{% else %}Out of stock{% endif %}
+                {% if product.in_stock %}{{ 'In stock'|tr }}{% else %}{{ 'Out of stock'|tr }}{% endif %}
             </span>
         </div>
 
         <div class="d-grid gap-2">
             {% if product.in_stock %}
                 <a href="{% url 'orders:quick_buy' product.id %}" class="btn btn-dark qm-cta-btn d-flex align-items-center justify-content-center">
-                    ⚡ Fast Command — {{ product.current_price|floatformat:0 }} MAD
+                    ⚡ {{ 'Fast Command'|tr }} — {{ product.current_price|floatformat:0 }} MAD
                 </a>
             {% endif %}
             <button type="submit" class="btn btn-outline-dark qm-cta-btn" {% if not product.in_stock %}disabled{% endif %}>
-                {% if product.in_stock %}+ Add to Cart{% else %}Out of stock{% endif %}
+                {% if product.in_stock %}+ {{ 'Add to Cart'|tr }}{% else %}{{ 'Out of stock'|tr }}{% endif %}
             </button>
         </div>
     </form>
 
-    {# Wishlist & Planned WhatsApp Quick Chat Note #}
+    {# Wishlist & WhatsApp enquiry #}
     <div class="d-flex gap-2 mt-2">
         <form method="post" action="{% url 'wishlist:add' product.id %}" class="flex-grow-1">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ product.get_absolute_url }}">
             <button type="submit" class="btn btn-sm btn-light w-100 rounded-pill py-2">
-                ♡ Save
+                {{ '♡ Save'|tr }}
             </button>
         </form>
-        <span class="btn btn-sm btn-light rounded-pill py-2 px-3 text-muted disabled" title="WhatsApp Quick Chat coming soon">
-            💬 WhatsApp Soon
-        </span>
+        {% whatsapp_href product as product_whatsapp_href %}
+        {% if product_whatsapp_href %}
+            <a href="{{ product_whatsapp_href }}"
+               class="btn btn-sm btn-whatsapp qm-whatsapp-cta rounded-pill py-2 px-3 d-inline-flex align-items-center gap-1"
+               target="_blank"
+               rel="noopener noreferrer"
+               aria-label="Ask about {{ product.name }} on WhatsApp (opens in a new tab)">
+                {% include "includes/whatsapp_icon.html" %}
+                {{ 'Ask on WhatsApp'|tr }}
+            </a>
+        {% endif %}
     </div>
 </div>
 
 {% if product.description %}
     <div class="qm-card p-3 mb-3">
-        <div class="qm-section-label mb-1">Details</div>
+        <div class="qm-section-label mb-1">{{ 'Details'|tr }}</div>
         <div class="small text-muted">{{ product.description|linebreaksbr }}</div>
     </div>
 {% endif %}
@@ -133,7 +141,7 @@
 {# Pair It With (Horizontal Strip) #}
 {% if related_products %}
     <div class="mb-4">
-        <div class="qm-section-label mb-2">Pair It With</div>
+        <div class="qm-section-label mb-2">{{ 'Pair It With'|tr }}</div>
         <div class="qm-grid">
             {% for related in related_products|slice:":4" %}
                 {% include "products/includes/product_card.html" with product=related %}

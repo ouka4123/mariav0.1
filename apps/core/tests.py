@@ -1,7 +1,42 @@
 """Tests for the core app: abstract models, template tags, error handlers."""
+from urllib.parse import parse_qs, urlparse
+
 from django.test import RequestFactory, TestCase
 
 from apps.core.templatetags.core_tags import active_nav, multiply, status_badge_class
+from apps.core.whatsapp import build_whatsapp_url, normalize_whatsapp_number
+
+
+class WhatsAppNumberTests(TestCase):
+    """The shared number normaliser and URL builder used by every surface."""
+
+    def test_normalize_strips_leading_double_zero(self):
+        self.assertEqual(
+            normalize_whatsapp_number("00212612345678"), "212612345678"
+        )
+
+    def test_normalize_digit_bounds(self):
+        cases = {
+            "1234567": "",  # 7 digits — too short
+            "12345678": "12345678",  # 8 digits — kept
+            "123456789012345": "123456789012345",  # 15 digits — kept
+            "1234567890123456": "",  # 16 digits — too long
+        }
+        for number, expected in cases.items():
+            with self.subTest(number=number):
+                self.assertEqual(normalize_whatsapp_number(number), expected)
+
+    def test_normalize_placeholder_is_unusable(self):
+        self.assertEqual(normalize_whatsapp_number("212600000000"), "")
+
+    def test_build_whatsapp_url_encodes_and_round_trips(self):
+        message = "Or & Perle #1 + 'Z'? / fine"
+        url = build_whatsapp_url("+212 6 12-34-56-78", message)
+        raw_text = url.split("?text=", 1)[1]
+        for char in ("&", "#", "+", "?"):
+            with self.subTest(char=char):
+                self.assertNotIn(char, raw_text)
+        self.assertEqual(parse_qs(urlparse(url).query)["text"][0], message)
 
 
 class CoreModelTests(TestCase):

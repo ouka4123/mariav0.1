@@ -5,6 +5,7 @@ from django.views.generic import DetailView, ListView
 
 from apps.cart import services as cart_services
 from apps.wishlist.models import WishlistItem
+from apps.core.translation import translate
 from .models import Package
 
 
@@ -94,7 +95,7 @@ def add_package_to_cart(request, slug):
         cart.coupon = coupon
         cart.save(update_fields=("coupon", "updated_at"))
 
-    messages.success(request, f"Added all {added_count} pieces from {package.name} with {package.discount_percentage}% bundle savings!")
+    messages.success(request, f"{translate('Added all')} {added_count} {translate('pieces from')} {package.name} {translate('with bundle savings')}!")
     return redirect("cart:index")
 
 
@@ -102,12 +103,12 @@ def add_package_to_cart(request, slug):
 def add_package_to_wishlist(request, slug):
     """Add all active products included in a package to the user's wishlist."""
     if not request.user.is_authenticated:
-        messages.info(request, "Please sign in to save sets to your wishlist.")
+        messages.info(request, translate("Please sign in to save sets to your wishlist."))
         return redirect("accounts:login")
     package = get_object_or_404(Package, slug=slug, is_active=True)
     added_count = 0
     for product in package.products.filter(is_active=True):
         WishlistItem.objects.get_or_create(user=request.user, product=product)
         added_count += 1
-    messages.success(request, f"Saved all {added_count} items from {package.name} to your wishlist!")
+    messages.success(request, f"{translate('Saved all')} {added_count} {translate('items from')} {package.name} {translate('to your wishlist')}!")
     return redirect(package.get_absolute_url())

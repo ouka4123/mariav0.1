@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static core_tags %}
 
 {% block title %}Fast Command — Maira Bijouterie{% endblock %}
 
@@ -8,10 +8,10 @@
 {% block content %}
 <div class="qm-page-header d-flex align-items-center justify-content-between mb-3">
     <div>
-        <span class="qm-eyebrow">Express Order</span>
-        <h1 class="qm-page-title mb-0">Fast Command</h1>
+        <span class="qm-eyebrow">{{ 'Express Order'|tr }}</span>
+        <h1 class="qm-page-title mb-0">{{ 'Fast Command'|tr }}</h1>
     </div>
-    <span class="qm-pill qm-pill-gold">⚡ 10s Checkout</span>
+    <span class="qm-pill qm-pill-gold">⚡ {{ '10s Checkout'|tr }}</span>
 </div>
 
 <div class="qm-checkout-layout">
@@ -19,7 +19,7 @@
 {# Compact Order Summary Card at top for mobile clarity #}
 <div class="qm-card p-3 mb-3">
     <div class="d-flex justify-content-between align-items-center mb-2">
-        <span class="qm-section-label mb-0">Order Summary</span>
+        <span class="qm-section-label mb-0">{{ 'Order Summary'|tr }}</span>
         <span class="fw-bold" style="font-size: 1rem;">{{ total|floatformat:2 }} MAD</span>
     </div>
 
@@ -35,7 +35,7 @@
             <div class="flex-grow-1 min-w-0">
                 <div class="fw-semibold text-truncate">{{ quick_product.name }}</div>
                 <div class="small text-muted">
-                    Qty: {{ quick_quantity }}{% if quick_variant %} · {{ quick_variant }}{% endif %}
+                    {{ 'Qty'|tr }}: {{ quick_quantity }}{% if quick_variant %} · {{ quick_variant }}{% endif %}
                 </div>
             </div>
             <div class="fw-bold text-nowrap">{{ subtotal|floatformat:2 }} MAD</div>
@@ -57,18 +57,18 @@
 
     <div class="pt-2 small">
         <div class="d-flex justify-content-between text-muted">
-            <span>Subtotal</span>
+            <span>{{ 'Subtotal'|tr }}</span>
             <span>{{ subtotal|floatformat:2 }} MAD</span>
         </div>
         {% if coupon_valid %}
             <div class="d-flex justify-content-between" style="color: var(--maira-accent);">
-                <span>Coupon ({{ cart.coupon.code }})</span>
+                <span>{{ 'Coupon'|tr }} ({{ cart.coupon.code }})</span>
                 <span>−{{ coupon_discount|floatformat:2 }} MAD</span>
             </div>
         {% endif %}
         <div class="d-flex justify-content-between text-muted">
-            <span>Shipping</span>
-            <span>{% if shipping %}{{ shipping|floatformat:2 }} MAD{% else %}<strong style="color: var(--maira-accent);">Free</strong>{% endif %}</span>
+            <span>{{ 'Shipping'|tr }}</span>
+            <span>{% if shipping %}{{ shipping|floatformat:2 }} MAD{% else %}<strong style="color: var(--maira-accent);">{{ 'Free'|tr }}</strong>{% endif %}</span>
         </div>
     </div>
 </div>
@@ -85,40 +85,41 @@
     {% endif %}
 
     <div class="qm-card p-3 mb-3">
-        <div class="qm-section-label mb-3">1. Shipping details</div>
+        <div class="qm-section-label mb-3">1. {{ 'Shipping details'|tr }}</div>
         <div class="row g-2">
             <div class="col-12">
-                <label for="{{ form.full_name.id_for_label }}" class="qm-label">Full name *</label>
+                <label for="{{ form.full_name.id_for_label }}" class="qm-label">{{ 'Full name'|tr }} *</label>
                 {{ form.full_name }}
                 {{ form.full_name.errors }}
             </div>
             <div class="col-12">
-                <label for="{{ form.phone.id_for_label }}" class="qm-label">Phone (WhatsApp) *</label>
+                <label for="{{ form.phone.id_for_label }}" class="qm-label">{{ 'Phone'|tr }} (WhatsApp) *</label>
                 {{ form.phone }}
                 {{ form.phone.errors }}
+                <small class="d-block text-muted mt-1">{{ 'On mobile, you do not need to enter a number — it will auto-redirect to WhatsApp using your personal number.'|tr }}</small>
             </div>
             <div class="col-12">
-                <label for="{{ form.city.id_for_label }}" class="qm-label">City *</label>
+                <label for="{{ form.city.id_for_label }}" class="qm-label">{{ 'City'|tr }} *</label>
                 {{ form.city }}
                 {{ form.city.errors }}
             </div>
             <div class="col-12">
-                <label for="{{ form.address.id_for_label }}" class="qm-label">Delivery address *</label>
+                <label for="{{ form.address.id_for_label }}" class="qm-label">{{ 'Delivery address'|tr }} *</label>
                 {{ form.address }}
                 {{ form.address.errors }}
             </div>
             <div class="col-12 mt-2">
                 <a class="small text-decoration-none text-muted" data-bs-toggle="collapse" href="#extraShippingFields" role="button" aria-expanded="false">
-                    + Add postal code or delivery note (optional)
+                    + {{ 'Add postal code or delivery note (optional)'|tr }}
                 </a>
                 <div class="collapse mt-2" id="extraShippingFields">
                     <div class="mb-2">
-                        <label for="{{ form.postal_code.id_for_label }}" class="qm-label">Postal code</label>
+                        <label for="{{ form.postal_code.id_for_label }}" class="qm-label">{{ 'Postal code'|tr }}</label>
                         {{ form.postal_code }}
                         {{ form.postal_code.errors }}
                     </div>
                     <div>
-                        <label for="{{ form.notes.id_for_label }}" class="qm-label">Order notes</label>
+                        <label for="{{ form.notes.id_for_label }}" class="qm-label">{{ 'Order notes'|tr }}</label>
                         {{ form.notes }}
                     </div>
                 </div>
@@ -127,18 +128,18 @@
     </div>
 
     <div class="qm-card p-3 mb-4">
-        <div class="qm-section-label mb-2">2. Payment Method</div>
+        <div class="qm-section-label mb-2">2. {{ 'Payment Method'|tr }}</div>
         {{ form.payment_method.errors }}
         <div class="d-flex flex-column gap-2">
             {% for radio in form.payment_method %}
                 <label class="qm-radio-tile d-flex align-items-start gap-2 p-2">
                     {{ radio.tag }}
                     <div>
-                        <div class="fw-semibold small">{{ radio.choice_label }}</div>
+                        <div class="fw-semibold small">{{ radio.choice_label|tr }}</div>
                         {% if 'cash' in radio.choice_label|lower %}
-                            <div class="text-muted" style="font-size: 0.75rem;">Pay in cash when delivered.</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ 'Pay in cash when delivered.'|tr }}</div>
                         {% else %}
-                            <div class="text-muted" style="font-size: 0.75rem;">RIB shown after confirmation.</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ 'RIB shown after confirmation.'|tr }}</div>
                         {% endif %}
                     </div>
                 </label>
@@ -147,10 +148,10 @@
     </div>
 
     <button type="submit" class="btn btn-dark w-100 qm-cta-btn">
-        Confirm Command — {{ total|floatformat:2 }} MAD
+        {{ 'Confirm Command'|tr }} — {{ total|floatformat:2 }} MAD
     </button>
     <p class="text-center text-muted mt-2 mb-4" style="font-size: 0.72rem;">
-        No account needed · Cash on delivery · Fast Morocco shipping
+        {{ 'No account needed'|tr }} · {{ 'Cash on Delivery'|tr }} · {{ 'Fast Morocco shipping'|tr }}
     </p>
 </form>
 </div>

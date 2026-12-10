@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static core_tags %}
 
 {% block title %}Jewellery sets &amp; packages — Maira Bijouterie{% endblock %}
 
@@ -8,15 +8,15 @@
 {% block content %}
 <nav aria-label="breadcrumb" class="small mb-3">
     <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{% url 'home:index' %}" class="text-decoration-none text-dark">Home</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Packages</li>
+        <li class="breadcrumb-item"><a href="{% url 'home:index' %}" class="text-decoration-none text-dark">{{ 'Home'|tr }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ 'Packages'|tr }}</li>
     </ol>
 </nav>
 
 <div class="text-center mb-4">
-    <h1 class="section-title mb-2">Jewellery sets &amp; packages</h1>
+    <h1 class="section-title mb-2">{{ 'Jewellery sets & packages'|tr }}</h1>
     <span class="package-header-rule mx-auto" aria-hidden="true"></span>
-    <p class="text-muted mb-0">Explore our signature matching collections crafted for effortless luxury.</p>
+    <p class="text-muted mb-0">{{ 'Explore our signature matching collections crafted for effortless luxury.'|tr }}</p>
 </div>
 
 
@@ -25,10 +25,10 @@
     <!-- 3D Perspective Stage -->
     <div id="cylinder3DStage" class="cylinder-stage">
         <!-- Side Navigation Arrows -->
-        <button type="button" class="cylinder-arrow cylinder-arrow-prev" id="cylinderPrevBtn" aria-label="Previous package">
+        <button type="button" class="cylinder-arrow cylinder-arrow-prev" id="cylinderPrevBtn" aria-label="{{ 'Previous package'|tr }}">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
-        <button type="button" class="cylinder-arrow cylinder-arrow-next" id="cylinderNextBtn" aria-label="Next package">
+        <button type="button" class="cylinder-arrow cylinder-arrow-next" id="cylinderNextBtn" aria-label="{{ 'Next package'|tr }}">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
 
@@ -62,7 +62,7 @@
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-luxury-cart w-100 text-uppercase letter-spacing-1 fw-semibold">
                                     <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16" class="me-1"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
-                                    Add to Cart
+                                    {{ 'Add to Cart'|tr }}
                                 </button>
                             </form>
                             <form method="post" action="{% url 'packages:add_to_wishlist' item.slug %}">
@@ -83,9 +83,9 @@
 </div>
 
 <div class="text-center mb-4">
-    <h2 class="h4 fw-bold text-uppercase letter-spacing-1 mb-1">All Available Bundles</h2>
+    <h2 class="h4 fw-bold text-uppercase letter-spacing-1 mb-1">{{ 'All Available Bundles'|tr }}</h2>
     <span class="package-header-rule mx-auto" aria-hidden="true"></span>
-    <p class="text-muted small">Select your complete curated package with exclusive bundle savings.</p>
+    <p class="text-muted small">{{ 'Select your complete curated package with exclusive bundle savings.'|tr }}</p>
 </div>
 
 {% if packages %}
@@ -101,7 +101,7 @@
                         {% endif %}
                         <span class="package-show-glow" aria-hidden="true"></span>
                         {% if package.discount_percentage %}
-                            <span class="package-show-save">Save {{ package.discount_percentage }}%</span>
+                            <span class="package-show-save">{{ 'Save'|tr }} {{ package.discount_percentage }}%</span>
                         {% endif %}
                     </a>
                     <div class="package-show-body">
@@ -121,7 +121,7 @@
                                     {% csrf_token %}
                                     <button type="submit" class="btn btn-sm btn-dark btn-luxury-action px-3 py-1 text-uppercase letter-spacing-1 fw-semibold">
                                         <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16" class="me-1"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
-                                        Add to Cart
+                                        {{ 'Add to Cart'|tr }}
                                     </button>
                                 </form>
                                 <form method="post" action="{% url 'packages:add_to_wishlist' package.slug %}" class="d-inline">
@@ -130,7 +130,7 @@
                                         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
                                     </button>
                                 </form>
-                                <a href="{{ package.get_absolute_url }}" class="btn btn-sm btn-outline-gold px-3 py-1 text-uppercase letter-spacing-1">View &rarr;</a>
+                                <a href="{{ package.get_absolute_url }}" class="btn btn-sm btn-outline-gold px-3 py-1 text-uppercase letter-spacing-1">{{ 'View'|tr }} &rarr;</a>
                             </div>
                         </div>
                     </div>
@@ -143,18 +143,18 @@
         <nav aria-label="Page navigation" class="mt-4">
             <ul class="pagination justify-content-center">
                 {% if packages.has_previous %}
-                    <li class="page-item"><a class="page-link" href="?page={{ packages.previous_page_number }}">Previous</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ packages.previous_page_number }}">{{ 'Previous'|tr }}</a></li>
                 {% endif %}
-                <li class="page-item disabled"><span class="page-link">Page {{ packages.number }} of {{ packages.paginator.num_pages }}</span></li>
+                <li class="page-item disabled"><span class="page-link">{{ 'Page'|tr }} {{ packages.number }} {{ 'of'|tr }} {{ packages.paginator.num_pages }}</span></li>
                 {% if packages.has_next %}
-                    <li class="page-item"><a class="page-link" href="?page={{ packages.next_page_number }}">Next</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ packages.next_page_number }}">{{ 'Next'|tr }}</a></li>
                 {% endif %}
             </ul>
         </nav>
     {% endif %}
 {% else %}
     <div class="text-center py-5">
-        <p>No packages are available right now. Check back soon!</p>
+        <p>{{ 'No packages are available right now. Check back soon!'|tr }}</p>
     </div>
 {% endif %}
 {% endblock %}

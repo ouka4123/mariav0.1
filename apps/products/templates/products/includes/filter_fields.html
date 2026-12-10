@@ -3,19 +3,20 @@ Shared catalog filter fields.
 Used by the mobile bottom-sheet and the desktop sidebar so both stay in sync.
 Expects context: categories, materials, active_filters.
 {% endcomment %}
+{% load core_tags %}
 <div class="mb-3">
-    <label class="qm-label">Category</label>
+    <label class="qm-label">{{ 'Category'|tr }}</label>
     <select name="category" class="form-select qm-input">
-        <option value="">All</option>
+        <option value="">{{ 'All'|tr }}</option>
         {% for category in categories %}
             <option value="{{ category.slug }}" {% if active_filters.category == category.slug %}selected{% endif %}>{{ category.name }}</option>
         {% endfor %}
     </select>
 </div>
 <div class="mb-3">
-    <label class="qm-label">Material</label>
+    <label class="qm-label">{{ 'Material'|tr }}</label>
     <select name="material" class="form-select qm-input">
-        <option value="">All</option>
+        <option value="">{{ 'All'|tr }}</option>
         {% for material in materials %}
             <option value="{{ material.slug }}" {% if active_filters.material == material.slug %}selected{% endif %}>{{ material.name }}</option>
         {% endfor %}
@@ -23,25 +24,25 @@ Expects context: categories, materials, active_filters.
 </div>
 <div class="row g-2 mb-3">
     <div class="col-6">
-        <label class="qm-label">Min Price (MAD)</label>
+        <label class="qm-label">{{ 'Min Price (MAD)'|tr }}</label>
         <input type="number" name="min_price" class="form-control qm-input" min="0" value="{{ active_filters.min_price }}">
     </div>
     <div class="col-6">
-        <label class="qm-label">Max Price (MAD)</label>
+        <label class="qm-label">{{ 'Max Price (MAD)'|tr }}</label>
         <input type="number" name="max_price" class="form-control qm-input" min="0" value="{{ active_filters.max_price }}">
     </div>
 </div>
 <div class="d-flex flex-wrap gap-2 mb-4">
     <label class="qm-chip">
-        <input type="checkbox" name="waterproof" value="1" {% if active_filters.waterproof %}checked{% endif %}> Waterproof
+        <input type="checkbox" name="waterproof" value="1" {% if active_filters.waterproof %}checked{% endif %}> {{ 'Waterproof'|tr }}
     </label>
     <label class="qm-chip">
-        <input type="checkbox" name="gold_plated" value="1" {% if active_filters.gold_plated %}checked{% endif %}> Gold Plated
+        <input type="checkbox" name="gold_plated" value="1" {% if active_filters.gold_plated %}checked{% endif %}> {{ 'Gold Plated'|tr }}
     </label>
     <label class="qm-chip">
-        <input type="checkbox" name="stainless_steel" value="1" {% if active_filters.stainless_steel %}checked{% endif %}> Stainless Steel
+        <input type="checkbox" name="stainless_steel" value="1" {% if active_filters.stainless_steel %}checked{% endif %}> {{ 'Stainless Steel'|tr }}
     </label>
     <label class="qm-chip">
-        <input type="checkbox" name="in_stock" value="1" {% if active_filters.in_stock %}checked{% endif %}> In Stock Only
+        <input type="checkbox" name="in_stock" value="1" {% if active_filters.in_stock %}checked{% endif %}> {{ 'In Stock Only'|tr }}
     </label>
 </div>

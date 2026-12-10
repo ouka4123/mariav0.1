@@ -1,17 +1,13 @@
-{% load static %}
+{% load static core_tags %}
 <footer class="qm-footer mt-auto py-4 px-3 text-center">
     <div class="d-flex flex-wrap justify-content-center gap-3 mb-2 small text-uppercase">
-        <a class="footer-link text-decoration-none" href="{% url 'home:about' %}">About</a>
-        <a class="footer-link text-decoration-none" href="{% url 'home:contact' %}">Contact</a>
-        <a class="footer-link text-decoration-none" href="{% url 'home:privacy' %}">Privacy</a>
-        <a class="footer-link text-decoration-none" href="{% url 'home:terms' %}">Terms</a>
+        <a class="footer-link text-decoration-none" href="{% url 'home:about' %}">{{ 'About'|tr }}</a>
+        <a class="footer-link text-decoration-none" href="{% url 'home:contact' %}">{{ 'Contact'|tr }}</a>
+        <a class="footer-link text-decoration-none" href="{% url 'home:privacy' %}">{{ 'Privacy'|tr }}</a>
+        <a class="footer-link text-decoration-none" href="{% url 'home:terms' %}">{{ 'Terms'|tr }}</a>
     </div>
     <div class="small text-muted mb-2" style="font-size: 0.72rem;">
-        Cash on Delivery · Free shipping over {{ free_shipping_threshold_display }}
-    </div>
-    {# Roadmap note visible for next phase #}
-    <div class="qm-whatsapp-soon-note mx-auto mb-2">
-        <span>💬 WhatsApp Quick Chat — Coming Soon</span>
+        {{ 'Cash on Delivery'|tr }} · {{ 'Free shipping over'|tr }} {{ free_shipping_threshold_display }}
     </div>
     <div class="small text-muted" style="font-size: 0.7rem;">
         &copy; {% now "Y" %} Maira Bijouterie

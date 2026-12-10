@@ -2,7 +2,7 @@
 Mobile-primary QuickMarket product card.
 Usage: {% include "products/includes/product_card.html" with product=product %}
 {% endcomment %}
-{% load static %}
+{% load static core_tags %}
 <div class="qm-product-card">
     <a href="{{ product.get_absolute_url }}" class="qm-product-img-wrap">
         {% if product.main_image %}
@@ -11,11 +11,11 @@ Usage: {% include "products/includes/product_card.html" with product=product %}
             <img src="{% static 'img/placeholder.svg' %}" alt="{{ product.name }}" loading="lazy">
         {% endif %}
         {% if not product.in_stock %}
-            <span class="qm-badge-corner">Out of stock</span>
+            <span class="qm-badge-corner">{{ 'Out of stock'|tr }}</span>
         {% elif product.has_discount %}
             <span class="qm-badge-corner qm-badge-sale">-{{ product.discount_percentage }}%</span>
         {% elif product.is_new %}
-            <span class="qm-badge-corner">New</span>
+            <span class="qm-badge-corner">{{ 'New'|tr }}</span>
         {% endif %}
     </a>
 
@@ -26,13 +26,13 @@ Usage: {% include "products/includes/product_card.html" with product=product %}
 
         <div class="qm-trust-tag">
             {% if product.waterproof and product.gold_plated %}
-                Waterproof · Gold Plated
+                {{ 'Waterproof · Gold Plated'|tr }}
             {% elif product.waterproof %}
                 Waterproof · {{ product.material.name|default:product.category.name }}
             {% elif product.stainless_steel %}
-                Stainless Steel
+                {{ 'Stainless Steel'|tr }}
             {% elif product.gold_plated %}
-                Gold Plated
+                {{ 'Gold Plated'|tr }}
             {% elif product.material %}
                 {{ product.material.name }}
             {% else %}
@@ -49,9 +49,9 @@ Usage: {% include "products/includes/product_card.html" with product=product %}
 
         <div class="qm-card-actions">
             {% if not product.in_stock %}
-                <button type="button" class="qm-btn-add" disabled>Sold out</button>
+                <button type="button" class="qm-btn-add" disabled>{{ 'Sold out'|tr }}</button>
             {% elif product.variant_count %}
-                <a href="{{ product.get_absolute_url }}" class="qm-btn-add text-decoration-none">Options</a>
+                <a href="{{ product.get_absolute_url }}" class="qm-btn-add text-decoration-none">{{ 'Options'|tr }}</a>
             {% else %}
                 <form method="post" action="{% url 'cart:add' %}" data-qm-quick-add class="d-contents">
                     {% csrf_token %}

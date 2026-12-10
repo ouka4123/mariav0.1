@@ -1,6 +1,8 @@
 """Forms for the orders app: checkout shipping + payment details."""
 from django import forms
 
+from apps.core.translation import translate
+
 from .models import PaymentMethod
 
 
@@ -74,3 +76,21 @@ class CheckoutForm(forms.Form):
             }
         ),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        labels = {
+            "full_name": "Full name",
+            "phone": "Phone",
+            "city": "City",
+            "address": "Delivery address",
+            "postal_code": "Postal code",
+            "payment_method": "Payment Method",
+            "notes": "Order notes",
+        }
+        for name, label in labels.items():
+            self.fields[name].label = translate(label)
+        self.fields["payment_method"].choices = [
+            (value, translate(label))
+            for value, label in PaymentMethod.choices
+        ]

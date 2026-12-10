@@ -1,4 +1,4 @@
-{% load static %}
+{% load static core_tags i18n %}
 
 <header class="qm-desktop-header">
     <div class="qm-dh-top">
@@ -24,24 +24,22 @@
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 <span>{% if user.is_authenticated %}Account{% else %}Sign in{% endif %}</span>
             </a>
-            <a href="{% url 'cart:index' %}">
+            <a href="{% url 'orders:checkout' %}">
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 <span>Cart</span><span class="qm-dh-badge {% if not cart_item_count %}d-none{% endif %}" id="qm-dh-cart-badge">{{ cart_item_count|default:0 }}</span>
             </a>
         </nav>
     </div>
 
-    <nav class="qm-dh-links" aria-label="Browse jewellery">
-        <a href="{% url 'products:list' %}">All Jewellery</a>
-        <a href="{% url 'products:list' %}?category=necklaces">Necklaces</a>
-        <a href="{% url 'products:list' %}?category=bracelets">Bracelets</a>
-        <a href="{% url 'products:list' %}?category=earrings">Earrings</a>
-        <a href="{% url 'products:list' %}?category=watches">Watches</a>
+    <nav class="qm-dh-links" aria-label="Main navigation">
+        <a href="{% url 'products:list' %}">Shop</a>
         <a href="{% url 'packages:list' %}">Gift Packs</a>
         <span class="qm-dh-sep" aria-hidden="true"></span>
         <a href="{% url 'home:about' %}">About</a>
         <a href="{% url 'home:contact' %}">Contact</a>
         {% if user.is_staff %}
+            <span class="qm-dh-sep" aria-hidden="true"></span>
+            <a href="{% url 'dashboard:home' %}" class="qm-dh-staff">Staff</a>
             <a href="{% url 'dashboard:quick_product' %}" class="qm-dh-staff">+ Add Product</a>
         {% endif %}
     </nav>
@@ -54,16 +52,25 @@
     </button>
 
     <a class="qm-brand brand-logo text-uppercase text-decoration-none" href="{% url 'home:index' %}">
-        Maira <span class="qm-brand-sub">QuickMarket</span>
+        Maira <span class="qm-brand-sub">{{ 'QuickMarket'|tr }}</span>
     </a>
 
     <div class="d-flex align-items-center gap-2">
+        {% get_current_language as CURRENT_LANGUAGE %}
+        <form method="post" action="{% url 'set_language' %}" class="qm-language-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" name="language" value="{% if CURRENT_LANGUAGE == 'ar' %}en{% else %}ar{% endif %}"
+                    class="qm-language-btn" aria-label="{% if CURRENT_LANGUAGE == 'ar' %}Switch to English{% else %}التبديل إلى العربية{% endif %}">
+                {% if CURRENT_LANGUAGE == 'ar' %}EN{% else %}عربي{% endif %}
+            </button>
+        </form>
         {% if user.is_staff %}
             <a href="{% url 'dashboard:quick_product' %}" class="qm-staff-add-pill text-decoration-none" title="Quick Add Product">
                 + Add
             </a>
         {% endif %}
-        <a href="{% url 'cart:index' %}" class="mobile-cart-icon position-relative" aria-label="Cart">
+        <a href="{% url 'orders:checkout' %}" class="mobile-cart-icon position-relative" aria-label="Cart">
             <svg width="21" height="21" fill="currentColor" viewBox="0 0 16 16"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
             <span class="mobile-badge {% if not cart_item_count %}d-none{% endif %}" id="qm-nav-cart-badge">{{ cart_item_count|default:0 }}</span>
         </a>
@@ -81,43 +88,43 @@
     </div>
 
     <div class="mobile-drawer-body">
-        <p class="mobile-drawer-section-label">QuickMarket</p>
-        <a href="{% url 'home:index' %}" class="mobile-drawer-link">All Bijouterie</a>
+        <p class="mobile-drawer-section-label">{{ 'QuickMarket'|tr }}</p>
+        <a href="{% url 'home:index' %}" class="mobile-drawer-link">{{ 'All Bijouterie'|tr }}</a>
         {% for cat in nav_categories %}
             <a href="{{ cat.get_absolute_url }}" class="mobile-drawer-link">{{ cat.name }}</a>
         {% endfor %}
-        <a href="{% url 'packages:list' %}" class="mobile-drawer-link">Gift Packs</a>
+        <a href="{% url 'packages:list' %}" class="mobile-drawer-link">{{ 'Gift Packs'|tr }}</a>
 
         <div class="mobile-drawer-divider"></div>
 
-        <p class="mobile-drawer-section-label">Account &amp; Orders</p>
+        <p class="mobile-drawer-section-label">{{ 'Account & Orders'|tr }}</p>
         {% if user.is_authenticated %}
-            <a href="{% url 'dashboard:home' %}" class="mobile-drawer-link">My Orders</a>
+            <a href="{% url 'dashboard:home' %}" class="mobile-drawer-link">{{ 'My Orders'|tr }}</a>
             <a href="{% url 'wishlist:index' %}" class="mobile-drawer-link">
                 Saved {% if wishlist_count %}<span class="mobile-badge ms-1">{{ wishlist_count }}</span>{% endif %}
             </a>
-            <a href="{% url 'cart:index' %}" class="mobile-drawer-link">Cart</a>
+            <a href="{% url 'orders:checkout' %}" class="mobile-drawer-link">{{ 'Cart'|tr }}</a>
             {% if user.is_staff %}
                 <div class="mobile-drawer-divider"></div>
-                <p class="mobile-drawer-section-label">Manager Tools</p>
-                <a href="{% url 'dashboard:quick_product' %}" class="mobile-drawer-link fw-semibold" style="color:var(--maira-accent);">+ Quick Add Product</a>
-                <a href="{% url 'dashboard:admin' %}" class="mobile-drawer-link">Staff Dashboard</a>
-                <a href="/admin/" class="mobile-drawer-link">Django Admin</a>
+                <p class="mobile-drawer-section-label">{{ 'Manager Tools'|tr }}</p>
+                <a href="{% url 'dashboard:quick_product' %}" class="mobile-drawer-link fw-semibold" style="color:var(--maira-accent);">+ {{ 'Quick Add Product'|tr }}</a>
+                <a href="{% url 'dashboard:admin' %}" class="mobile-drawer-link">{{ 'Staff Dashboard'|tr }}</a>
+                <a href="/admin/" class="mobile-drawer-link">{{ 'Django Admin'|tr }}</a>
             {% endif %}
             <form method="post" action="{% url 'accounts:logout' %}" class="mt-2">
                 {% csrf_token %}
-                <button type="submit" class="mobile-drawer-link mobile-drawer-logout w-100 text-start border-0 bg-transparent">Log out</button>
+                <button type="submit" class="mobile-drawer-link mobile-drawer-logout w-100 text-start border-0 bg-transparent">{{ 'Log out'|tr }}</button>
             </form>
         {% else %}
-            <a href="{% url 'accounts:login' %}" class="mobile-drawer-link">Sign in</a>
-            <a href="{% url 'accounts:register' %}" class="mobile-drawer-link">Create account</a>
+            <a href="{% url 'accounts:login' %}" class="mobile-drawer-link">{{ 'Sign in'|tr }}</a>
+            <a href="{% url 'accounts:register' %}" class="mobile-drawer-link">{{ 'Create account'|tr }}</a>
         {% endif %}
 
         <div class="mobile-drawer-divider"></div>
 
-        <p class="mobile-drawer-section-label">Info</p>
-        <a href="{% url 'home:about' %}" class="mobile-drawer-link">About us</a>
-        <a href="{% url 'home:contact' %}" class="mobile-drawer-link">Contact</a>
+        <p class="mobile-drawer-section-label">{{ 'Info'|tr }}</p>
+        <a href="{% url 'home:about' %}" class="mobile-drawer-link">{{ 'About us'|tr }}</a>
+        <a href="{% url 'home:contact' %}" class="mobile-drawer-link">{{ 'Contact'|tr }}</a>
     </div>
 </div>
 
@@ -125,32 +132,32 @@
 <div class="mobile-bottom-bar qm-bottom-bar d-flex">
     <a href="{% url 'home:index' %}" class="mobile-bottom-btn {% if request.resolver_match.url_name == 'index' and request.resolver_match.app_name == 'home' %}active{% endif %}">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span>Market</span>
+        <span>{{ 'Market'|tr }}</span>
     </a>
     <a href="{% url 'products:list' %}" class="mobile-bottom-btn {% if request.resolver_match.app_name == 'products' %}active{% endif %}">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>Browse</span>
+        <span>{{ 'Browse'|tr }}</span>
     </a>
     {% if user.is_staff %}
         <a href="{% url 'dashboard:quick_product' %}" class="mobile-bottom-btn {% if request.resolver_match.url_name == 'quick_product' %}active{% endif %}">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-            <span>Quick Add</span>
+            <span>{{ 'Quick Add Product'|tr }}</span>
         </a>
     {% else %}
         <a href="{% url 'wishlist:index' %}" class="mobile-bottom-btn position-relative {% if request.resolver_match.app_name == 'wishlist' %}active{% endif %}">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
             {% if wishlist_count %}<span class="mobile-badge mobile-badge-bottom">{{ wishlist_count }}</span>{% endif %}
-            <span>Saved</span>
+            <span>{{ 'Saved'|tr }}</span>
         </a>
     {% endif %}
-    <a href="{% url 'cart:index' %}" class="mobile-bottom-btn position-relative {% if request.resolver_match.app_name == 'cart' %}active{% endif %}">
+    <a href="{% url 'orders:checkout' %}" class="mobile-bottom-btn position-relative {% if request.resolver_match.app_name == 'cart' %}active{% endif %}">
         <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
         <span class="mobile-badge mobile-badge-bottom {% if not cart_item_count %}d-none{% endif %}" id="qm-bottom-cart-badge">{{ cart_item_count|default:0 }}</span>
-        <span>Cart</span>
+        <span>{{ 'Cart'|tr }}</span>
     </a>
     <a href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="mobile-bottom-btn {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name != 'quick_product' %}active{% endif %}">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>{% if user.is_authenticated %}Account{% else %}Sign in{% endif %}</span>
+        <span>{% if user.is_authenticated %}{{ 'Account'|tr }}{% else %}{{ 'Sign in'|tr }}{% endif %}</span>
     </a>
 </div>
 

@@ -15,9 +15,9 @@ An online jewellery store for Maira Bijouterie, a Moroccan brand selling gold-pl
 - **Checkout** — Cash on Delivery and Bank Transfer, a mobile-first form, desktop two-column layout and WhatsApp order confirmation.
 - **Customer accounts** — email-based registration and login, order history, profile management and Google OAuth support.
 - **Reviews** — verified-purchase star ratings and text reviews per product.
+- **WhatsApp Quick Chat** — floating chat widget on every page, plus an **Ask on WhatsApp** button on product pages prefilled with the product name, current price and URL.
 - **Staff dashboard** — KPI overview, best sellers, low-stock alerts, order management and status updates.
 - **Quick Product Entry** — `/dashboard/quick-product/` for adding products in seconds, with 1-tap stock adjustments and active/hidden toggles.
-- **Floating WhatsApp contact button** — a hover-animated “Contact Us” button on every page that opens a WhatsApp chat in a new tab. The number is intentionally empty for now (`https://wa.me/`).
 - **Form feedback** — required-field and form errors render in `#ce1010`; notice/info toasts use a soft yellow; errors use a soft red.
 - **SEO** — XML sitemap covering static pages, products and packages.
 
@@ -34,9 +34,14 @@ All desktop-only rules live behind `@media (min-width: 992px)` in `static/css/de
 
 ---
 
-## Roadmap (To Do Soon)
+## Roadmap
 
-- [ ] **WhatsApp business number** — replace the empty `https://wa.me/` link in `templates/base.html` with the real number, and add a product-page “Ask on WhatsApp” inquiry button.
+**Done**
+
+- [x] **WhatsApp Quick Chat** — floating WhatsApp widget on every page plus a 1-tap **"Ask on WhatsApp"** enquiry button on product pages, prefilled with the product name, current price and absolute product URL (uses `WHATSAPP_NUMBER` from `.env` / `config/settings/base.py`; stays hidden until a real number is configured)
+
+**To Do Soon**
+
 - [ ] **Online payments** — the payment app is currently a COD/bank-transfer stub.
 - [ ] **Production database** — move from SQLite to PostgreSQL for live traffic.
 
@@ -82,6 +87,18 @@ python manage.py runserver
 Visit `http://127.0.0.1:8000` for the storefront and `http://127.0.0.1:8000/admin` for the admin panel.
 
 The seed script is idempotent. It creates or updates 10 example products across Bracelets, Earrings, Necklaces and Watches (several with active discounts) and 3 gift packages, reusing images from `static/img/` and copying them into `media/`.
+
+### WhatsApp number
+
+The floating chat widget and the product-page **Ask on WhatsApp** button are driven by one setting, `WHATSAPP_NUMBER`, read from `.env`:
+
+```bash
+# International format, digits only — no +, spaces or dashes.
+# Moroccan mobile numbers are 2126XXXXXXXX (12 digits).
+WHATSAPP_NUMBER=212612345678
+```
+
+A `+212 6 12-34-56-78` value works too — non-digits are stripped and a leading `00` is dropped — but digits only is the safe form. If the value is empty, has fewer than 8 or more than 15 digits, or is left at the placeholder `212600000000`, the widget and the product button are omitted from the HTML entirely rather than rendered dead (the product page still shows its Save button).
 
 ---
 

@@ -14,6 +14,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from apps.packages.models import Package
 from apps.products.models import Category, Product
+from apps.core.translation import translate
 
 from .forms import NewsletterForm
 from .models import NewsletterSubscriber
@@ -88,10 +89,10 @@ def newsletter_subscribe(request):
         )
         if created:
             messages.success(
-                request, "Welcome! You're subscribed to our newsletter."
+                request, translate("Welcome! You're subscribed to our newsletter.")
             )
         else:
-            messages.info(request, "You're already on the list.")
+            messages.info(request, translate("You're already on the list."))
     else:
         for _field, errors in form.errors.items():
             for error in errors:

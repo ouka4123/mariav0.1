@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static core_tags %}
 
 {% block title %}My Wishlist — Maira Bijouterie{% endblock %}
 
@@ -8,14 +8,14 @@
 {% block content %}
 <nav aria-label="breadcrumb" class="small mb-4">
     <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{% url 'home:index' %}" class="text-decoration-none text-dark">Home</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-decoration-none text-dark">My account</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Wishlist</li>
+        <li class="breadcrumb-item"><a href="{% url 'home:index' %}" class="text-decoration-none text-dark">{{ 'Home'|tr }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-decoration-none text-dark">{{ 'My account'|tr }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ 'Wishlist'|tr }}</li>
     </ol>
 </nav>
 
 <div class="d-flex align-items-center gap-3 mb-5">
-    <h1 class="section-title mb-0" style="font-size: 2rem;">My Wishlist</h1>
+    <h1 class="section-title mb-0" style="font-size: 2rem;">{{ 'My Wishlist'|tr }}</h1>
     {% if items %}
         <span class="badge px-3 py-2" style="background: rgba(212,175,55,0.15); color: var(--maira-accent); font-family: var(--maira-sans); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; border-radius: 2rem;">
             {{ items|length }} item{{ items|length|pluralize }}
@@ -59,7 +59,7 @@
                                 <button type="submit" class="btn btn-dark btn-sm w-100 text-uppercase fw-semibold"
                                         style="border-radius: 0.65rem; font-size: 0.72rem; letter-spacing: 0.08em; padding: 0.45rem 0.5rem;">
                                     <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16" class="me-1"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
-                                    Add to cart
+                                    {{ 'Add to cart'|tr }}
                                 </button>
                             </form>
                             <form method="post" action="{% url 'wishlist:remove' item.id %}">
@@ -67,7 +67,7 @@
                                 <button type="submit"
                                         class="btn btn-sm btn-outline-dark"
                                         aria-label="Remove {{ item.product.name }}"
-                                        title="Remove from wishlist"
+                                        title="{{ 'Remove from wishlist'|tr }}"
                                         style="border-radius: 0.65rem; padding: 0.45rem 0.55rem; border-color: rgba(212,175,55,0.3);">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
                                 </button>
@@ -85,11 +85,11 @@
         <div style="font-size: 4rem; opacity: 0.12; margin-bottom: 1.5rem;">
             <svg width="64" height="64" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z"/></svg>
         </div>
-        <h2 class="section-title mb-2" style="font-size: 1.8rem;">Your wishlist is empty</h2>
-        <p class="text-muted mb-4">Save your favourite pieces to come back to them later.</p>
+        <h2 class="section-title mb-2" style="font-size: 1.8rem;">{{ 'Your wishlist is empty'|tr }}</h2>
+        <p class="text-muted mb-4">{{ 'Save your favourite pieces to come back to them later.'|tr }}</p>
         <a href="{% url 'products:list' %}" class="btn btn-dark px-5 py-2 text-uppercase"
            class="btn-pill">
-            Discover pieces
+            {{ 'Discover pieces'|tr }}
         </a>
     </div>
 {% endif %}

@@ -16,6 +16,7 @@ from apps.cart.services import (
     get_cart_items,
     validate_item,
 )
+from apps.core.translation import translate
 from apps.products.models import Product, ProductVariant
 
 from .models import Order, OrderItem
@@ -42,17 +43,17 @@ def place_order(
     """
     items = get_cart_items(cart)
     if not items:
-        raise ValueError("Your cart is empty.")
+        raise ValueError(translate("Your cart is empty."))
 
     for item in items:
         stock = available_stock(item.product, item.variant)
         if stock is not None:
             if stock <= 0:
-                raise ValueError(f"'{item.product.name}' is out of stock.")
+                raise ValueError(f"'{item.product.name}' {translate('is out of stock.')}")
             if item.quantity > stock:
                 raise ValueError(
-                    f"Not enough stock for '{item.product.name}' "
-                    f"({stock} available)."
+                    f"{translate('Not enough stock for')} '{item.product.name}' "
+                    f"({stock} {translate('available')})."
                 )
 
     totals = cart_totals(cart, items)
@@ -117,7 +118,8 @@ def place_quick_order(
     stock = available_stock(product, variant)
     if stock is not None and quantity > stock:
         raise ValueError(
-            f"Not enough stock for '{product.name}' ({stock} available)."
+            f"{translate('Not enough stock for')} '{product.name}' "
+            f"({stock} {translate('available')})."
         )
 
     unit_price = variant.price if variant else product.current_price
@@ -159,12 +161,18 @@ def _decrement_stock(product_id, variant_id, quantity):
     if variant_id:
         variant = ProductVariant.objects.select_for_update().get(pk=variant_id)
         if variant.stock < quantity:
-            raise ValueError(f"Not enough stock for variant '{variant}' ({variant.stock} left).")
+            raise ValueError(
+                f"{translate('Not enough stock for')} variant '{variant}' "
+                f"({variant.stock} {translate('left')})."
+            )
         variant.stock = max(variant.stock - quantity, 0)
         variant.save(update_fields=("stock", "updated_at"))
     else:
         product = Product.objects.select_for_update().get(pk=product_id)
         if product.quantity < quantity:
-            raise ValueError(f"Not enough stock for '{product.name}' ({product.quantity} left).")
+            raise ValueError(
+                f"{translate('Not enough stock for')} '{product.name}' "
+                f"({product.quantity} {translate('left')})."
+            )
         product.quantity = max(product.quantity - quantity, 0)
         product.save(update_fields=("quantity", "updated_at"))

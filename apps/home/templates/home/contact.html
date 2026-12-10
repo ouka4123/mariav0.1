@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% load core_tags i18n %}
+{% get_current_language as CURRENT_LANGUAGE %}
 
 {% block title %}Contact us — Maira Bijouterie{% endblock %}
 
@@ -9,22 +11,23 @@
 {% block content %}
 <nav aria-label="breadcrumb" class="small mb-5">
     <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{% url 'home:index' %}" class="text-decoration-none text-dark">Home</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Contact</li>
+        <li class="breadcrumb-item"><a href="{% url 'home:index' %}" class="text-decoration-none text-dark">{{ 'Home'|tr }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ 'Contact'|tr }}</li>
     </ol>
 </nav>
 
 <div class="row g-5 align-items-start">
     {# Left — Contact info #}
     <div class="col-lg-5">
-        <p class="text-overline mb-2">Get in touch</p>
-        <h1 class="section-title mb-3" style="font-size: 2.4rem; line-height: 1.15;">We'd love to<br>hear from you.</h1>
-        <p class="brand-story-text mb-5">Questions about an order, sizing, or a custom piece? Reach us any day of the week — in French or Arabic.</p>
+        <p class="text-overline mb-2">{{ 'Get in touch'|tr }}</p>
+        <h1 class="section-title mb-3" style="font-size: 2.4rem; line-height: 1.15;">{{ "We'd love to"|tr }}<br>{{ 'hear from you.'|tr }}</h1>
+        <p class="brand-story-text mb-5">{{ 'Questions about an order, sizing, or a custom piece? Reach us any day of the week — in French or Arabic.'|tr }}</p>
 
         <div class="d-flex flex-column gap-3">
 
             {# WhatsApp #}
-            <a href="https://wa.me/{{ whatsapp_number }}" rel="noopener" target="_blank" class="text-decoration-none">
+            {% whatsapp_href as contact_whatsapp_href %}
+            {% if contact_whatsapp_href %}<a href="{{ contact_whatsapp_href }}" rel="noopener" target="_blank" class="text-decoration-none">
                 <div class="d-flex align-items-center gap-3 p-3" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(8px); border-radius: 1rem; border: 1px solid rgba(212,175,55,0.15); transition: border-color 0.2s ease;">
                     <div class="flex-shrink-0 d-flex align-items-center justify-content-center"
                          style="width: 44px; height: 44px; border-radius: 0.75rem; background: rgba(37, 211, 102, 0.1);">
@@ -37,7 +40,7 @@
                         <div class="text-dark fw-semibold" style="font-size: 0.9rem;">{{ whatsapp_number }}</div>
                     </div>
                 </div>
-            </a>
+            </a>{% endif %}
 
             {# Email #}
             <a href="mailto:hello@maira.ma" class="text-decoration-none">
@@ -50,7 +53,7 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.1em; color: var(--maira-accent);">Email</div>
+                        <div class="text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.1em; color: var(--maira-accent);">{{ 'Email'|tr }}</div>
                         <div class="text-dark fw-semibold" style="font-size: 0.9rem;">hello@maira.ma</div>
                     </div>
                 </div>
@@ -66,9 +69,9 @@
                     </svg>
                 </div>
                 <div>
-                    <div class="text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.1em; color: var(--maira-accent);">Atelier</div>
-                    <div class="text-dark fw-semibold" style="font-size: 0.9rem;">Casablanca, Morocco</div>
-                    <div class="text-muted" style="font-size: 0.78rem;">Mon–Sat · 9:00–19:00 (GMT+1)</div>
+                    <div class="text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.1em; color: var(--maira-accent);">{{ 'Atelier'|tr }}</div>
+                    <div class="text-dark fw-semibold" style="font-size: 0.9rem;">{{ 'Casablanca, Morocco'|tr }}</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">{{ 'Mon–Sat · 9:00–19:00 (GMT+1)'|tr }}</div>
                 </div>
             </div>
 

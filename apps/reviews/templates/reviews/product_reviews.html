@@ -1,7 +1,7 @@
-{% load static %}
+{% load static core_tags %}
 <div id="reviews" class="row mt-5">
     <div class="col-12">
-        <h2 class="h5 fw-bold mb-3">Customer reviews</h2>
+        <h2 class="h5 fw-bold mb-3">{{ 'Customer reviews'|tr }}</h2>
     </div>
 
     {% if rating_count %}
@@ -35,12 +35,12 @@
     <div class="col-lg-{% if rating_count %}8{% else %}12{% endif %}">
         {% if can_review %}
             <div class="border rounded p-3 mb-4">
-                <h3 class="h6 fw-bold">Share your experience</h3>
+                <h3 class="h6 fw-bold">{{ 'Share your experience'|tr }}</h3>
                 <form method="post" action="{% url 'reviews:add' %}" enctype="multipart/form-data">
                     {% csrf_token %}
                     {{ review_form.product_id }}
                     <div class="mb-2">
-                        <label class="form-label small fw-bold">Your rating</label>
+                        <label class="form-label small fw-bold">{{ 'Your rating'|tr }}</label>
                         <select name="rating" class="form-select" style="max-width:140px;">
                             {% for value, label in review_form.fields.rating.choices %}
                                 <option value="{{ value }}">{{ label }} star{{ value|pluralize }}</option>
@@ -48,23 +48,23 @@
                         </select>
                     </div>
                     <div class="mb-2">
-                        <label for="id_comment" class="form-label small fw-bold">Your review</label>
+                        <label for="id_comment" class="form-label small fw-bold">{{ 'Your review'|tr }}</label>
                         <textarea name="comment" rows="4" class="form-control" id="id_comment"></textarea>
                     </div>
                     <div class="mb-3">
-                        <label for="id_image" class="form-label small fw-bold">Photo (optional)</label>
+                        <label for="id_image" class="form-label small fw-bold">{{ 'Photo (optional)'|tr }}</label>
                         <input type="file" name="image" id="id_image" accept="image/*" class="form-control">
                     </div>
-                    <button type="submit" class="btn btn-dark btn-sm">Submit review</button>
+                    <button type="submit" class="btn btn-dark btn-sm">{{ 'Submit review'|tr }}</button>
                 </form>
             </div>
         {% elif user.is_authenticated %}
             <div class="alert alert-info small">
-                You can review this product once you've ordered it.
+                {{ "You can review this product once you've ordered it."|tr }}
             </div>
         {% else %}
             <div class="alert alert-light border small">
-                <a href="{% url 'accounts:login' %}">Sign in</a> to review products you've purchased.
+                <a href="{% url 'accounts:login' %}">{{ 'Sign in'|tr }}</a> {{ "to review products you've purchased."|tr }}
             </div>
         {% endif %}
 
@@ -91,7 +91,7 @@
             </div>
         {% empty %}
             {% if not rating_count %}
-                <p class="text-muted small">No reviews yet. Be the first to review this product.</p>
+                <p class="text-muted small">{{ 'No reviews yet. Be the first to review this product.'|tr }}</p>
             {% endif %}
         {% endfor %}
     </div>

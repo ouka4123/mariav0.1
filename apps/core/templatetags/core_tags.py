@@ -3,6 +3,14 @@
 Load in any template with ``{% load core_tags %}``.
 """
 from django import template
+from django.conf import settings
+
+from apps.core.whatsapp import (
+    GENERIC_MESSAGE,
+    build_product_message,
+    build_whatsapp_url,
+)
+from apps.core.translation import translate
 
 register = template.Library()
 
@@ -50,3 +58,35 @@ def status_badge_class(status):
         "shipped": "bg-primary",
     }
     return mapping.get(status, "bg-secondary")
+
+
+@register.simple_tag(takes_context=True)
+def whatsapp_href(context, product=None):
+    """Return a ``wa.me`` click-to-chat URL, or ``""`` when unconfigured.
+
+    The floating widget calls it with no argument for the generic greeting;
+    the product detail button passes a product to prefill the enquiry. An
+    empty result means the caller must render no anchor at all.
+    """
+    if product is None:
+        message = GENERIC_MESSAGE
+    else:
+        request = context.get("request")
+        if request is not None:
+            absolute_url = request.build_absolute_uri(product.get_absolute_url())
+        else:
+            absolute_url = product.get_absolute_url()
+        message = build_product_message(product, absolute_url)
+    return build_whatsapp_url(settings.WHATSAPP_NUMBER, message)
+
+
+@register.filter(name="tr")
+def translate_filter(value):
+    """Translate a visible template label into the active language."""
+    return translate(value)
+
+
+@register.simple_tag(name="tr")
+def translate_tag(value):
+    """Translate a literal label from a template."""
+    return translate(value)

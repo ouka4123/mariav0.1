@@ -1,5 +1,8 @@
 """Tests for the products app: models, list/detail/search views."""
-from django.test import TestCase
+import re
+from urllib.parse import parse_qs, urlparse
+
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import (
@@ -12,6 +15,11 @@ from .models import (
     ProductVariant,
     Size,
 )
+
+
+def whatsapp_hrefs(html):
+    """Return every raw ``wa.me`` href in a rendered page."""
+    return re.findall(r'href="(https://wa\.me/[^"]+)"', html)
 
 
 class ProductModelTests(TestCase):
@@ -213,6 +221,107 @@ class ProductDetailViewTests(TestCase):
         self.client.get(product.get_absolute_url())
         session = self.client.session
         self.assertIn(product.pk, session.get("recently_viewed_products", []))
+
+    def _product_whatsapp_href(self, response):
+        for href in whatsapp_hrefs(response.content.decode()):
+            text = parse_qs(urlparse(href).query).get("text", [""])[0]
+            if text.startswith("Hello Maira Bijouterie! I'd like to know more about:"):
+                return href
+        self.fail("Product WhatsApp link not found in response")
+
+    @override_settings(WHATSAPP_NUMBER="+212 6 12-34-56-78")
+    def test_product_whatsapp_link_present(self):
+        product = Product.objects.create(
+            name="Enquiry Ring",
+            category=self.category,
+            brand=self.brand,
+            material=self.material,
+            price=250,
+            quantity=5,
+        )
+        response = self.client.get(product.get_absolute_url())
+        href = self._product_whatsapp_href(response)
+        anchor_match = re.search(
+            r'<a\b[^>]*href="' + re.escape(href) + r'"[^>]*>',
+            response.content.decode(),
+        )
+        self.assertIsNotNone(anchor_match)
+        anchor_tag = anchor_match.group(0)
+        self.assertIn('target="_blank"', anchor_tag)
+        self.assertIn("noopener", anchor_tag)
+        self.assertContains(response, "Ask on WhatsApp")
+        self.assertContains(
+            response,
+            'aria-label="Ask about Enquiry Ring on WhatsApp (opens in a new tab)"',
+        )
+        parsed = urlparse(href)
+        self.assertEqual(parsed.netloc, "wa.me")
+        self.assertEqual(parsed.path, "/212612345678")
+        self.assertTrue(parsed.path.lstrip("/").isdigit())
+
+    @override_settings(WHATSAPP_NUMBER="+212 6 12-34-56-78")
+    def test_product_whatsapp_message_payload(self):
+        product = Product.objects.create(
+            name="Pendant",
+            category=self.category,
+            brand=self.brand,
+            material=self.material,
+            price=250,
+            discount_price=150,
+            quantity=5,
+        )
+        response = self.client.get(product.get_absolute_url())
+        href = self._product_whatsapp_href(response)
+        message = parse_qs(urlparse(href).query)["text"][0]
+        self.assertIn("Pendant", message)
+        self.assertIn("150.00 MAD", message)
+        self.assertIn(
+            f"http://testserver{product.get_absolute_url()}", message
+        )
+
+    @override_settings(WHATSAPP_NUMBER="+212 6 12-34-56-78")
+    def test_product_whatsapp_message_encodes_special_characters(self):
+        product = Product.objects.create(
+            name="Or & Perle #1 + 'Z'",
+            category=self.category,
+            brand=self.brand,
+            material=self.material,
+            price=100,
+            quantity=5,
+        )
+        response = self.client.get(product.get_absolute_url())
+        href = self._product_whatsapp_href(response)
+        raw_text = href.split("?text=", 1)[1]
+        for char in ("&", "#", "+", "?"):
+            with self.subTest(char=char):
+                self.assertNotIn(char, raw_text)
+        expected = (
+            "Hello Maira Bijouterie! I'd like to know more about: "
+            "Or & Perle #1 + 'Z' — 100.00 MAD. "
+            f"http://testserver{product.get_absolute_url()}"
+        )
+        message = parse_qs(urlparse(href).query)["text"][0]
+        self.assertEqual(message, expected)
+
+    def test_product_whatsapp_link_absent_for_placeholder_number(self):
+        product = Product.objects.create(
+            name="Quiet Ring",
+            category=self.category,
+            brand=self.brand,
+            material=self.material,
+            price=100,
+            quantity=5,
+        )
+        save_action = reverse("wishlist:add", args=[product.id])
+        for number in ("", "abc", "123", "00212", "212600000000"):
+            with self.subTest(number=number):
+                with self.settings(WHATSAPP_NUMBER=number):
+                    response = self.client.get(product.get_absolute_url())
+                    self.assertEqual(response.status_code, 200)
+                    self.assertNotContains(response, "wa.me")
+                    self.assertNotContains(response, "Ask on WhatsApp")
+                    self.assertContains(response, f'action="{save_action}"')
+                    self.assertContains(response, "♡ Save")
 
     def test_detail_404_for_inactive_product(self):
         product = Product.objects.create(

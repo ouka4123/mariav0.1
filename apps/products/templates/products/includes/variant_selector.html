@@ -2,11 +2,12 @@
 Reusable variant selector for the product detail page.
 Expects context: variants (queryset), colors (list), sizes (list).
 {% endcomment %}
+{% load core_tags %}
 {% if colors %}
     <div class="mb-3 variant-group">
-        <label for="variant-color" class="form-label small fw-bold">Colour</label>
+        <label for="variant-color" class="form-label small fw-bold">{{ 'Colour'|tr }}</label>
         <select name="color" id="variant-color" class="form-select">
-            <option value="">Select colour</option>
+            <option value="">{{ 'Select colour'|tr }}</option>
             {% for color in colors %}
                 <option value="{{ color.id }}">{{ color.name }}</option>
             {% endfor %}
@@ -16,9 +17,9 @@ Expects context: variants (queryset), colors (list), sizes (list).
 
 {% if sizes %}
     <div class="mb-3 variant-group">
-        <label for="variant-size" class="form-label small fw-bold">Size</label>
+        <label for="variant-size" class="form-label small fw-bold">{{ 'Size'|tr }}</label>
         <select name="size" id="variant-size" class="form-select">
-            <option value="">Select size</option>
+            <option value="">{{ 'Select size'|tr }}</option>
             {% for size in sizes %}
                 <option value="{{ size.id }}">{{ size.name }}</option>
             {% endfor %}

@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.cart.context_processors import cart_context
+from apps.core.translation import translate
 from apps.orders.models import Order, OrderStatus
 from apps.products.forms import QuickProductForm
 from apps.products.models import Product
@@ -82,7 +83,10 @@ def quick_product(request):
         form = QuickProductForm(request.POST, request.FILES)
         if form.is_valid():
             product = form.save()
-            messages.success(request, f"Published '{product.name}' ({product.sku}).")
+            messages.success(
+                request,
+                f"{translate('Published')} '{product.name}' ({product.sku}).",
+            )
             if request.POST.get("action") == "view":
                 return redirect(product.get_absolute_url())
             return redirect("dashboard:quick_product")
@@ -117,7 +121,10 @@ def quick_stock_update(request, pk):
         product.is_active = not product.is_active
         product.save(update_fields=("is_active", "updated_at"))
         state = "visible" if product.is_active else "hidden"
-        messages.info(request, f"'{product.name}' is now {state}.")
+        messages.info(
+            request,
+            f"'{product.name}' {translate('is now')} {translate(state)}.",
+        )
     else:
         try:
             delta = int(request.POST.get("delta", 0))
@@ -125,7 +132,10 @@ def quick_stock_update(request, pk):
             delta = 0
         product.quantity = max(product.quantity + delta, 0)
         product.save(update_fields=("quantity", "updated_at"))
-        messages.success(request, f"Stock for '{product.name}': {product.quantity}.")
+        messages.success(
+            request,
+            f"{translate('Stock for')} '{product.name}': {product.quantity}.",
+        )
     return redirect("dashboard:quick_product")
 
 
@@ -139,6 +149,8 @@ def quick_order_status(request, pk):
         order.status = new_status
         order.save(update_fields=("status", "updated_at"))
         messages.success(
-            request, f"{order.order_number} marked {order.get_status_display()}."
+            request,
+            f"{order.order_number} {translate('marked')} "
+            f"{translate(order.get_status_display)}.",
         )
     return redirect("dashboard:admin")

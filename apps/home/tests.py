@@ -1,5 +1,8 @@
 """Tests for the home app: homepage sections, newsletter, static pages, sitemap."""
-from django.test import TestCase
+import re
+from urllib.parse import parse_qs, urlparse
+
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.products.models import Brand, Category, Material, Product
@@ -7,6 +10,11 @@ from apps.reviews.models import Review
 from apps.accounts.models import User
 
 from .models import NewsletterSubscriber
+
+
+def whatsapp_hrefs(html):
+    """Return every raw ``wa.me`` href in a rendered page."""
+    return re.findall(r'href="(https://wa\.me/[^"]+)"', html)
 
 
 class HomeTestMixin:
@@ -35,11 +43,58 @@ class HomepageTests(HomeTestMixin, TestCase):
         self.assertContains(response, "QuickMarket")
         self.assertContains(response, "Fast Command")
 
+    @override_settings(WHATSAPP_NUMBER="+212 6 12-34-56-78")
     def test_index_shows_sections(self):
         response = self.client.get(reverse("home:index"))
         self.assertContains(response, "QuickMarket Picks")
         self.assertContains(response, self.category.name)
-        self.assertContains(response, "WhatsApp Quick Chat")
+        self.assertContains(response, 'aria-label="Chat with us on WhatsApp')
+        self.assertContains(response, "https://wa.me/")
+
+    @override_settings(WHATSAPP_NUMBER="+212 6 12-34-56-78")
+    def test_widget_renders_with_normalized_number(self):
+        response = self.client.get(reverse("home:index"))
+        self.assertContains(response, "wa.me/212612345678?text=")
+
+    @override_settings(WHATSAPP_NUMBER="212600000000")
+    def test_widget_hidden_for_placeholder_number(self):
+        response = self.client.get(reverse("home:index"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "wa.me")
+
+    def test_widget_hidden_for_empty_and_invalid_number(self):
+        for number in ("", "abc", "123", "00212"):
+            with self.subTest(number=number):
+                with self.settings(WHATSAPP_NUMBER=number):
+                    response = self.client.get(reverse("home:index"))
+                    self.assertEqual(response.status_code, 200)
+                    self.assertNotContains(response, "wa.me")
+
+    @override_settings(WHATSAPP_NUMBER="+212 6 12-34-56-78")
+    def test_widget_link_contract(self):
+        response = self.client.get(reverse("home:index"))
+        hrefs = whatsapp_hrefs(response.content.decode())
+        self.assertEqual(len(hrefs), 1)
+        parsed = urlparse(hrefs[0])
+        self.assertEqual(parsed.scheme, "https")
+        self.assertEqual(parsed.netloc, "wa.me")
+        self.assertEqual(parsed.path, "/212612345678")
+        self.assertEqual(
+            parse_qs(parsed.query)["text"][0],
+            "Hello Maira Bijouterie! I have a question about your jewellery.",
+        )
+        self.assertContains(response, 'target="_blank"')
+        self.assertContains(response, "noopener")
+        self.assertContains(
+            response,
+            'aria-label="Chat with us on WhatsApp (opens in a new tab)"',
+        )
+
+    def test_footer_no_coming_soon_note(self):
+        response = self.client.get(reverse("home:index"))
+        self.assertNotContains(response, "Coming Soon")
+        self.assertNotContains(response, "WhatsApp Quick Chat")
+        self.assertNotContains(response, "qm-whatsapp-soon-note")
 
     def test_index_shows_discount_carousel(self):
         response = self.client.get(reverse("home:index"))

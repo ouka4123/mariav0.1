@@ -11,6 +11,7 @@ from urllib.parse import quote
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
+from django.utils.translation import get_language
 
 from apps.core.models import TimeStampedModel
 from apps.products.models import Product, ProductVariant
@@ -90,11 +91,35 @@ class Order(TimeStampedModel):
     def item_count(self):
         return sum(self.items.values_list("quantity", flat=True))
 
-    def whatsapp_text(self):
-        lines = [
-            f"Hello Maira Bijouterie, I confirm my order {self.order_number}:",
-            "",
-        ]
+    def whatsapp_text(self, language=None):
+        language = language or get_language() or "en"
+        if language.startswith("ar"):
+            lines = [
+                f"مرحباً ميرا للمجوهرات، أؤكد طلبي رقم {self.order_number}:",
+                "",
+            ]
+            subtotal_label = "المجموع الفرعي"
+            discount_label = "الخصم"
+            coupon_label = "القسيمة"
+            shipping_label = "التوصيل"
+            total_label = "الإجمالي"
+            payment_label = "طريقة الدفع"
+            delivery_label = "التوصيل إلى"
+            phone_label = "الهاتف"
+        else:
+            lines = [
+                f"Hello Maira Bijouterie, I confirm my order {self.order_number}:",
+                "",
+            ]
+            subtotal_label = "Subtotal"
+            discount_label = "Discount"
+            coupon_label = "Coupon"
+            shipping_label = "Shipping"
+            total_label = "Total"
+            payment_label = "Payment"
+            delivery_label = "Deliver to"
+            phone_label = "Phone"
+
         for item in self.items.all():
             label = item.product_name
             if item.variant_label:
@@ -103,24 +128,24 @@ class Order(TimeStampedModel):
         lines.extend(
             [
                 "",
-                f"Subtotal: {self.subtotal:.2f} MAD",
-                f"Coupon ({self.coupon_code}): -{self.discount:.2f} MAD"
+                f"{subtotal_label}: {self.subtotal:.2f} MAD",
+                f"{coupon_label} ({self.coupon_code}): -{self.discount:.2f} MAD"
                 if self.coupon_code
-                else f"Discount: -{self.discount:.2f} MAD",
-                f"Shipping: {self.shipping:.2f} MAD",
-                f"Total: {self.total:.2f} MAD",
-                f"Payment: {self.get_payment_method_display()}",
+                else f"{discount_label}: -{self.discount:.2f} MAD",
+                f"{shipping_label}: {self.shipping:.2f} MAD",
+                f"{total_label}: {self.total:.2f} MAD",
+                f"{payment_label}: {self.get_payment_method_display()}",
                 "",
-                f"Deliver to {self.full_name}, {self.address}, {self.city} {self.postal_code}",
-                f"Phone: {self.phone}",
+                f"{delivery_label} {self.full_name}, {self.address}, {self.city} {self.postal_code}",
+                f"{phone_label}: {self.phone}",
             ]
         )
         return "\n".join(lines)
 
-    def whatsapp_link(self):
+    def whatsapp_link(self, language=None):
         return (
             f"https://wa.me/{settings.WHATSAPP_NUMBER}"
-            f"?text={quote(self.whatsapp_text())}"
+            f"?text={quote(self.whatsapp_text(language=language))}"
         )
 
 

@@ -1,0 +1,11 @@
+{% load core_tags %}
+{% whatsapp_href as whatsapp_widget_href %}
+{% if whatsapp_widget_href %}
+    <a href="{{ whatsapp_widget_href }}"
+       class="qm-whatsapp-widget"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Chat with us on WhatsApp (opens in a new tab)">
+        {% include "includes/whatsapp_icon.html" %}
+    </a>
+{% endif %}

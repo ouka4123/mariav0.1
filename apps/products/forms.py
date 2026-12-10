@@ -1,6 +1,8 @@
 """Forms for fast mobile product entry by store managers."""
 from django import forms
 
+from apps.core.translation import translate
+
 from .models import Category, Material, Product
 
 
@@ -97,7 +99,18 @@ class QuickProductForm(forms.ModelForm):
         self.fields["quantity"].initial = 10
         self.fields["is_new"].initial = True
         self.fields["material"].queryset = Material.objects.all()
-        self.fields["material"].empty_label = "Optional material..."
+        self.fields["category"].empty_label = translate("Select category...")
+        self.fields["material"].empty_label = translate("Optional material...")
+        for name, label in {
+            "name": "Product Name *",
+            "category": "Category *",
+            "price": "Price (MAD) *",
+            "discount_price": "Promo Price",
+            "quantity": "Stock *",
+            "material": "Material",
+            "short_description": "Short highlight",
+        }.items():
+            self.fields[name].label = translate(label)
 
     def clean(self):
         cleaned = super().clean()
@@ -105,14 +118,14 @@ class QuickProductForm(forms.ModelForm):
         new_cat = (cleaned.get("new_category_name") or "").strip()
         if not category and not new_cat:
             raise forms.ValidationError(
-                "Please select a category or enter a new category name."
+                translate("Please select a category or enter a new category name.")
             )
         discount = cleaned.get("discount_price")
         price = cleaned.get("price")
         if discount is not None and price is not None and discount >= price:
             self.add_error(
                 "discount_price",
-                "Discount price must be lower than the regular price.",
+                translate("Discount price must be lower than the regular price."),
             )
         return cleaned
 

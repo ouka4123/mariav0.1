@@ -798,3 +798,10 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+@media (min-width: 992px) {
+    .qm-whatsapp-widget {
+        right: 24px;
+        bottom: 24px;
+    }
+}

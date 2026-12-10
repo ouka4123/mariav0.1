@@ -9,6 +9,7 @@ from decimal import Decimal
 
 from django.conf import settings
 
+from apps.core.translation import translate
 from apps.products.models import Product, ProductVariant
 
 from .models import Cart, CartItem, Coupon
@@ -59,16 +60,16 @@ def available_stock(product, variant=None):
 def validate_item(product, variant=None):
     """Return (ok, error_message) for adding ``product`` to a cart."""
     if not product.is_active:
-        return False, "This product is no longer available."
+        return False, translate("This product is no longer available.")
     if product.variant_count():
         if not variant:
-            return False, "Please choose a colour and size for this product."
+            return False, translate("Please choose a colour and size for this product.")
         if variant.product_id != product.id:
-            return False, "That combination is not valid for this product."
+            return False, translate("That combination is not valid for this product.")
         if not variant.in_stock():
-            return False, "That colour/size combination is out of stock."
+            return False, translate("That colour/size combination is out of stock.")
     elif product.quantity <= 0:
-        return False, "This product is out of stock."
+        return False, translate("This product is out of stock.")
     return True, ""
 
 
@@ -158,17 +159,17 @@ def apply_coupon(cart, code):
     try:
         coupon = Coupon.objects.get(code__iexact=code)
     except Coupon.DoesNotExist:
-        return False, f"Coupon '{code}' does not exist."
+        return False, translate("Coupon '{code}' does not exist.").format(code=code)
     if not coupon.is_valid_for(subtotal):
         if subtotal < coupon.min_order_amount:
             return False, (
                 f"Coupon '{code}' requires a minimum order of "
                 f"{coupon.min_order_amount:.2f} MAD."
             )
-        return False, f"Coupon '{code}' is no longer valid."
+            return False, translate("Coupon '{code}' is no longer valid.").format(code=code)
     cart.coupon = coupon
     cart.save(update_fields=("coupon", "updated_at"))
-    return True, f"Coupon '{code}' applied."
+    return True, translate("Coupon '{code}' applied.").format(code=code)
 
 
 def remove_coupon(cart):

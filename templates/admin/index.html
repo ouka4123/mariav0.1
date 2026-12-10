@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static %}
+{% load i18n static core_tags %}
 
 {% block extrastyle %}
 {{ block.super }}
@@ -90,57 +90,57 @@
 
 {% block coltype %}colM{% endblock %}
 {% block bodyclass %}{{ block.super }} dashboard{% endblock %}
-{% block breadcrumbs %}<a href="{% url 'admin:index' %}">Home</a>{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin:index' %}">{{ 'Home'|tr }}</a>{% endblock %}
 {% block nav-sidebar %}{% endblock %}
 
 {% block content %}
 <div style="padding: 0;">
 
-  <h1 class="dashboard-title">Site Administration</h1>
-  <p class="dashboard-subtitle">Welcome back, <strong>{% firstof user.get_short_name user.get_username %}</strong>. Manage everything below.</p>
+  <h1 class="dashboard-title">{{ 'Site Administration'|tr }}</h1>
+  <p class="dashboard-subtitle">{{ 'Welcome back,'|tr }} <strong>{% firstof user.get_short_name user.get_username %}</strong>. {{ 'Manage everything below.'|tr }}</p>
 
   {# Quick actions #}
-  <p class="section-label">Quick Actions</p>
+  <p class="section-label">{{ 'Quick Actions'|tr }}</p>
   <div class="quick-grid">
     <a href="{% url 'admin:orders_order_changelist' %}" class="quick-card">
       <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg>
-      Manage Orders
+      {{ 'Manage Orders'|tr }}
     </a>
     <a href="{% url 'admin:products_product_changelist' %}" class="quick-card">
       <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none"/></svg>
-      Products
+      {{ 'Products'|tr }}
     </a>
     <a href="{% url 'admin:products_product_add' %}" class="quick-card">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-      Add Product
+      {{ 'Add Product'|tr }}
     </a>
     <a href="{% url 'admin:accounts_user_changelist' %}" class="quick-card">
       <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      Customers
+      {{ 'Customers'|tr }}
     </a>
     <a href="{% url 'admin:reviews_review_changelist' %}" class="quick-card">
       <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-      Reviews
+      {{ 'Reviews'|tr }}
     </a>
     <a href="/dashboard/" class="quick-card">
       <svg viewBox="0 0 24 24"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg>
-      Analytics
+      {{ 'Analytics'|tr }}
     </a>
   </div>
 
   {# Two column layout: app list + recent actions #}
   <div class="dashboard-layout">
     <div>
-      <p class="section-label">All Applications</p>
+      <p class="section-label">{{ 'All Applications'|tr }}</p>
       {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
     </div>
     <div>
-      <p class="section-label">Recent Actions</p>
+      <p class="section-label">{{ 'Recent Actions'|tr }}</p>
       <div class="dashboard-card" id="recent-actions-module">
         {% load log %}
         {% get_admin_log 12 as admin_log for_user user %}
         {% if not admin_log %}
-          <p style="color: var(--body-quiet-color); font-size: 13px; margin: 0;">No recent actions.</p>
+          <p style="color: var(--body-quiet-color); font-size: 13px; margin: 0;">{{ 'No recent actions.'|tr }}</p>
         {% else %}
           <ul class="actionlist">
           {% for entry in admin_log %}
@@ -154,7 +154,7 @@
               {% if entry.content_type %}
                 <span class="mini">{{ entry.content_type.name|capfirst }}</span>
               {% else %}
-                <span class="mini">Unknown</span>
+                <span class="mini">{{ 'Unknown'|tr }}</span>
               {% endif %}
             </li>
           {% endfor %}

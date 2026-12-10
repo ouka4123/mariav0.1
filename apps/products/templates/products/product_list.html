@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static core_tags %}
 
 {% block title %}
 {% if query %}Search: {{ query }} — {% elif selected_category %}{{ selected_category.name }} — {% elif active_filters.category %}{{ active_filters.category|title }} — {% endif %}Maira QuickMarket
@@ -10,7 +10,7 @@
 {% block content %}
 <div class="d-flex align-items-center justify-content-between mb-2">
     <div>
-        <span class="qm-eyebrow">Catalog</span>
+        <span class="qm-eyebrow">{{ 'Catalog'|tr }}</span>
         <h1 class="qm-page-title mb-0">
             {% if query %}
                 "{{ query }}"
@@ -19,7 +19,7 @@
             {% elif active_filters.category %}
                 {{ active_filters.category|title }}
             {% else %}
-                All Jewellery
+                {{ 'All Jewellery'|tr }}
             {% endif %}
         </h1>
     </div>
@@ -30,7 +30,7 @@
     {% if active_filters.category %}<input type="hidden" name="category" value="{{ active_filters.category }}">{% endif %}
     {% if active_filters.sort %}<input type="hidden" name="sort" value="{{ active_filters.sort }}">{% endif %}
     <input type="search" name="q" value="{{ query|default:'' }}" class="form-control qm-search-input"
-           placeholder="Search bijouterie..." aria-label="Search">
+           placeholder="{{ 'Search...'|tr }}" aria-label="{{ 'Search'|tr }}">
     <button type="submit" class="qm-search-btn" aria-label="Search">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </button>
@@ -39,7 +39,7 @@
 {# Category Chips #}
 <div class="qm-chips-scroll mb-3">
     <a href="{% url 'products:list' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
-       class="qm-chip {% if not active_filters.category %}active{% endif %}">All</a>
+       class="qm-chip {% if not active_filters.category %}active{% endif %}">{{ 'All'|tr }}</a>
     {% for category in categories %}
         <a href="{% url 'products:list' %}?category={{ category.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}"
            class="qm-chip {% if active_filters.category == category.slug %}active{% endif %}">
@@ -51,14 +51,14 @@
 <div class="qm-catalog-layout">
     <aside class="qm-filter-sidebar" aria-label="Catalog filters">
         <div class="qm-filter-panel">
-            <h2>Filters</h2>
+            <h2>{{ 'Filters'|tr }}</h2>
             <form method="get" action="{% url 'products:list' %}">
                 {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
                 {% if active_filters.sort %}<input type="hidden" name="sort" value="{{ active_filters.sort }}">{% endif %}
                 {% include "products/includes/filter_fields.html" %}
                 <div class="d-flex gap-2">
-                    <a href="{% url 'products:list' %}" class="btn btn-outline-dark w-50 qm-cta-btn d-flex align-items-center justify-content-center">Reset</a>
-                    <button type="submit" class="btn btn-dark w-50 qm-cta-btn">Apply</button>
+                    <a href="{% url 'products:list' %}" class="btn btn-outline-dark w-50 qm-cta-btn d-flex align-items-center justify-content-center">{{ 'Reset'|tr }}</a>
+                    <button type="submit" class="btn btn-dark w-50 qm-cta-btn">{{ 'Apply'|tr }}</button>
                 </div>
             </form>
         </div>
@@ -71,7 +71,7 @@
                     style="min-height: 36px; border-color: rgba(212,175,55,0.4);"
                     data-bs-toggle="offcanvas" data-bs-target="#mobileFiltersSheet" aria-controls="mobileFiltersSheet">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-                <span>Filters</span>
+                <span>{{ 'Filters'|tr }}</span>
             </button>
 
             <form method="get" action="{% url 'products:list' %}" class="d-flex align-items-center gap-2">
@@ -83,11 +83,11 @@
                 {% if active_filters.gold_plated %}<input type="hidden" name="gold_plated" value="{{ active_filters.gold_plated }}">{% endif %}
                 {% if active_filters.in_stock %}<input type="hidden" name="in_stock" value="{{ active_filters.in_stock }}">{% endif %}
                 <select name="sort" id="sort" class="form-select form-select-sm rounded-pill" style="min-height: 36px;" onchange="this.form.submit()">
-                    <option value="">Featured</option>
-                    <option value="newest" {% if active_filters.sort == 'newest' %}selected{% endif %}>Newest</option>
-                    <option value="price_asc" {% if active_filters.sort == 'price_asc' %}selected{% endif %}>Price: Low → High</option>
-                    <option value="price_desc" {% if active_filters.sort == 'price_desc' %}selected{% endif %}>Price: High → Low</option>
-                    <option value="name" {% if active_filters.sort == 'name' %}selected{% endif %}>Name A-Z</option>
+                    <option value="">{{ 'Featured'|tr }}</option>
+                    <option value="newest" {% if active_filters.sort == 'newest' %}selected{% endif %}>{{ 'Newest'|tr }}</option>
+                    <option value="price_asc" {% if active_filters.sort == 'price_asc' %}selected{% endif %}>{{ 'Price: Low → High'|tr }}</option>
+                    <option value="price_desc" {% if active_filters.sort == 'price_desc' %}selected{% endif %}>{{ 'Price: High → Low'|tr }}</option>
+                    <option value="name" {% if active_filters.sort == 'name' %}selected{% endif %}>{{ 'Name A-Z'|tr }}</option>
                 </select>
             </form>
         </div>
@@ -105,22 +105,22 @@
             {% if page_obj.has_previous %}
                 <a class="btn btn-sm btn-outline-dark rounded-pill px-3"
                    href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if active_filters.category %}&category={{ active_filters.category }}{% endif %}{% if active_filters.sort %}&sort={{ active_filters.sort }}{% endif %}">
-                    ← Prev
+                    ← {{ 'Previous'|tr }}
                 </a>
             {% endif %}
             <span class="btn btn-sm btn-light rounded-pill px-3 disabled">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
                 <a class="btn btn-sm btn-outline-dark rounded-pill px-3"
                    href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if active_filters.category %}&category={{ active_filters.category }}{% endif %}{% if active_filters.sort %}&sort={{ active_filters.sort }}{% endif %}">
-                    Next →
+                    {{ 'Next →'|tr }}
                 </a>
             {% endif %}
         </nav>
     {% endif %}
 {% else %}
     <div class="qm-card p-4 text-center my-4">
-        <p class="fw-semibold mb-1">No products match your filters</p>
-        <a href="{% url 'products:list' %}" class="btn btn-dark btn-sm rounded-pill px-4 mt-2">Clear all</a>
+        <p class="fw-semibold mb-1">{{ 'No products match your filters'|tr }}</p>
+        <a href="{% url 'products:list' %}" class="btn btn-dark btn-sm rounded-pill px-4 mt-2">{{ 'Clear all'|tr }}</a>
     </div>
 {% endif %}
     </div>
@@ -130,7 +130,7 @@
 <div class="offcanvas offcanvas-bottom rounded-top-4 mx-auto" tabindex="-1" id="mobileFiltersSheet"
      aria-labelledby="mobileFiltersTitle" style="max-width: 480px; height: 78vh;">
     <div class="offcanvas-header border-bottom">
-        <h5 class="offcanvas-title fw-bold" id="mobileFiltersTitle">Filter Bijouterie</h5>
+        <h5 class="offcanvas-title fw-bold" id="mobileFiltersTitle">{{ 'Filter Bijouterie'|tr }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body">
@@ -138,8 +138,8 @@
             {% if active_filters.sort %}<input type="hidden" name="sort" value="{{ active_filters.sort }}">{% endif %}
             {% include "products/includes/filter_fields.html" %}
             <div class="d-flex gap-2">
-                <a href="{% url 'products:list' %}" class="btn btn-outline-dark w-50 qm-cta-btn d-flex align-items-center justify-content-center">Reset</a>
-                <button type="submit" class="btn btn-dark w-50 qm-cta-btn">Apply</button>
+                <a href="{% url 'products:list' %}" class="btn btn-outline-dark w-50 qm-cta-btn d-flex align-items-center justify-content-center">{{ 'Reset'|tr }}</a>
+                <button type="submit" class="btn btn-dark w-50 qm-cta-btn">{{ 'Apply'|tr }}</button>
             </div>
         </form>
     </div>

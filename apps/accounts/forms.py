@@ -8,6 +8,8 @@ from django.contrib.auth.forms import (
     SetPasswordForm,
 )
 
+from apps.core.translation import translate
+
 from .models import Profile, User
 
 
@@ -21,6 +23,18 @@ class UserRegistrationForm(UserCreationForm):
     class Meta:
         model = User
         fields = ("email", "first_name", "last_name")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, label in {
+            "email": "Email",
+            "first_name": "First name",
+            "last_name": "Last name",
+            "password1": "Password",
+            "password2": "Confirm password",
+        }.items():
+            if name in self.fields:
+                self.fields[name].label = translate(label)
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -44,9 +58,24 @@ class UserLoginForm(AuthenticationForm):
         widget=forms.EmailInput(attrs={"autofocus": True}),
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = translate("Email")
+        self.fields["password"].label = translate("Password")
+
 
 class UserPasswordChangeForm(PasswordChangeForm):
     """Password change form (default behaviour, custom label styling)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        labels = {
+            "old_password": "Current password",
+            "new_password1": "New password",
+            "new_password2": "Confirm new password",
+        }
+        for name, label in labels.items():
+            self.fields[name].label = translate(label)
 
 
 class UserPasswordResetForm(PasswordResetForm):
@@ -56,9 +85,21 @@ class UserPasswordResetForm(PasswordResetForm):
         widget=forms.EmailInput(attrs={"autofocus": True}),
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].label = translate("Email")
+
 
 class UserSetPasswordForm(SetPasswordForm):
     """Password reset confirmation form."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, label in {
+            "new_password1": "New password",
+            "new_password2": "Confirm new password",
+        }.items():
+            self.fields[name].label = translate(label)
 
 
 class ProfileForm(forms.ModelForm):
@@ -77,6 +118,16 @@ class ProfileForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
+        for name, label in {
+            "first_name": "First name",
+            "last_name": "Last name",
+            "phone": "Phone",
+            "address": "Address",
+            "city": "City",
+            "postal_code": "Postal code",
+        }.items():
+            if name in self.fields:
+                self.fields[name].label = translate(label)
         if self.user:
             self.fields["first_name"].initial = self.user.first_name
             self.fields["last_name"].initial = self.user.last_name
