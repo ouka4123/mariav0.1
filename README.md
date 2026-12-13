@@ -109,6 +109,8 @@ A `+212 6 12-34-56-78` value works too — non-digits are stripped and a leading
 ## Telegram supplier bot
 
 Forward a supplier's Telegram post and get a reviewable product draft on the storefront. The bot reads photos and Arabic/French captions, enriches them into a product (price, variations, colour, material, finish, pieces) and waits for your approval — nothing is published automatically.
+<img width="1918" height="920" alt="Screenshot 2026-12-13 051022" src="https://github.com/user-attachments/assets/2542d893-b272-4913-a02b-420471738dee" />
+
 
 **Bot:** [@maria_importbot](https://t.me/maria_importbot) · **Dashboard:** `/dashboard/imports/` (staff only)
 
