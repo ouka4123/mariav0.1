@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% load core_tags i18n %}
+
+{% block title %}{{ 'Admin login'|tr }}{% endblock %}
+{% block bodyclass %}{{ block.super }} admin-login-page{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<section class="admin-login-card" aria-labelledby="admin-login-title">
+  <div style="margin-bottom: 20px;">
+    <div style="font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: #a67c00; font-weight: 800;">Maira Bijouterie</div>
+    <h1 id="admin-login-title">{{ 'Admin login'|tr }}</h1>
+    <p class="admin-login-subtitle">{{ 'Sign in to manage your store.'|tr }}</p>
+  </div>
+
+  {% if form.errors and not form.non_field_errors %}
+    <p class="errornote">{{ 'Please correct the errors below.'|tr }}</p>
+  {% endif %}
+  {{ form.non_field_errors }}
+
+  <form action="{{ app_path }}" method="post" id="login-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <div style="margin-bottom: 18px;">
+      <label for="id_username">{{ 'Email'|tr }}</label>
+      {{ form.username.errors }}
+      {{ form.username }}
+    </div>
+
+    <div>
+      <label for="id_password">{{ 'Password'|tr }}</label>
+      {{ form.password.errors }}
+      {{ form.password }}
+    </div>
+
+    <div class="submit-row">
+      <input type="submit" value="{{ 'Sign in'|tr }}">
+    </div>
+  </form>
+</section>
+{% endblock %}

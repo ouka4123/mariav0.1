@@ -1,0 +1,55 @@
+{% load static core_tags %}
+<footer class="qm-footer mt-auto py-4 px-3 text-center">
+    <div class="d-flex flex-wrap justify-content-center gap-3 mb-2 small text-uppercase">
+        <a class="footer-link text-decoration-none" href="{% url 'home:about' %}">{{ 'About'|tr }}</a>
+        <a class="footer-link text-decoration-none" href="{% url 'home:contact' %}">{{ 'Contact'|tr }}</a>
+        <a class="footer-link text-decoration-none" href="{% url 'home:privacy' %}">{{ 'Privacy'|tr }}</a>
+        <a class="footer-link text-decoration-none" href="{% url 'home:terms' %}">{{ 'Terms'|tr }}</a>
+    </div>
+    <div class="small text-muted mb-2" style="font-size: 0.72rem;">
+        {{ 'Cash on Delivery'|tr }} · {{ 'Free shipping over'|tr }} {{ free_shipping_threshold_display }}
+    </div>
+    <div class="small text-muted" style="font-size: 0.7rem;">
+        &copy; {% now "Y" %} Maira Bijouterie
+    </div>
+</footer>
+
+<footer class="qm-footer-desktop mt-auto">
+    <div class="qm-fd-inner">
+        <div class="qm-fd-brand">
+            <span class="qm-fd-logo">Maira <small>Bijouterie · QuickMarket</small></span>
+            <p class="qm-fd-tagline">
+                Affordable-luxury Moroccan jewellery — gold-plated, stainless steel
+                and sterling silver pieces, delivered to your door.
+            </p>
+        </div>
+
+        <div class="qm-fd-col">
+            <h3>Shop</h3>
+            <a href="{% url 'products:list' %}">All jewellery</a>
+            {% for cat in nav_categories %}
+                <a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+            {% endfor %}
+            <a href="{% url 'packages:list' %}">Gift packs</a>
+        </div>
+
+        <div class="qm-fd-col">
+            <h3>Help</h3>
+            <a href="{% url 'home:about' %}">About us</a>
+            <a href="{% url 'home:contact' %}">Contact</a>
+            <a href="{% url 'home:privacy' %}">Privacy policy</a>
+            <a href="{% url 'home:terms' %}">Terms &amp; conditions</a>
+        </div>
+
+        <div class="qm-fd-col">
+            <h3>Order &amp; Delivery</h3>
+            <p>Cash on delivery</p>
+            <p>Free shipping over {{ free_shipping_threshold_display }}</p>
+            <p>Fast delivery across Morocco</p>
+            <p>WhatsApp support — coming soon</p>
+        </div>
+    </div>
+    <div class="qm-fd-bottom">
+        &copy; {% now "Y" %} Maira Bijouterie · Made with care in Morocco
+    </div>
+</footer>

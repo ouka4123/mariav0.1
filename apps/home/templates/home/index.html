@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load static core_tags %}
+
+{% block title %}{{ 'QuickMarket'|tr }} — Maira Bijouterie{% endblock %}
+
+{% block main_classes %}container px-3 my-3 qm-home-page{% endblock %}
+
+{% block content %}
+{% if not query and not selected_category_slug %}
+<section class="qm-hero">
+    <div class="qm-hero-inner">
+        <span class="qm-hero-eyebrow">Maira Bijouterie · {{ 'QuickMarket'|tr }}</span>
+        <h1 class="qm-hero-title">{{ 'Everyday luxury,'|tr }}<br><em>{{ 'delivered fast.'|tr }}</em></h1>
+        <p class="qm-hero-text">
+            {{ 'Gold-plated, stainless steel and sterling silver pieces chosen for the modern woman — cash on delivery across Morocco.'|tr }}
+        </p>
+        <div class="qm-hero-ctas">
+            <a href="{% url 'products:list' %}" class="qm-hero-btn qm-hero-btn-primary">{{ 'Shop the collection'|tr }}</a>
+            <a href="{% url 'packages:list' %}" class="qm-hero-btn qm-hero-btn-ghost">{{ 'Explore gift packs'|tr }}</a>
+        </div>
+    </div>
+    <div class="qm-hero-media">
+        <video class="qm-hero-video" autoplay muted playsinline poster="{% static 'img/bracelets_categories.jpeg' %}" aria-hidden="true">
+            <source src="{% static 'img/video_home_page.mp4' %}" type="video/mp4">
+        </video>
+        <script>
+            (function () {
+                var v = document.querySelector(".qm-hero-video");
+                if (!v) return;
+                var dir = 1, last = 0;
+                function step(ts) {
+                    if (dir === -1) {
+                        if (last) v.currentTime = Math.max(0, v.currentTime - (ts - last) / 1000);
+                        last = ts;
+                        if (v.currentTime <= 0.04) {
+                            dir = 1;
+                            last = 0;
+                            v.play();
+                            return;
+                        }
+                        requestAnimationFrame(step);
+                    }
+                }
+                v.addEventListener("ended", function () {
+                    dir = -1;
+                    last = 0;
+                    requestAnimationFrame(step);
+                });
+            })();
+        </script>
+        <div class="qm-hero-float-card">
+            <span class="qm-hero-float-dot" aria-hidden="true"></span>
+            <div>
+                <div class="qm-hero-float-title">{{ 'New Season Edit'|tr }}</div>
+                <div class="qm-hero-float-sub">{{ '18K Gold-Plated · Waterproof'|tr }}</div>
+            </div>
+            <a href="{% url 'products:list' %}" class="qm-hero-float-link" aria-label="{{ 'Shop now'|tr }}">→</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ── Search Bar ── #}
+<form method="get" action="{% url 'home:index' %}" class="qm-search-bar qm-home-search mb-3">
+    {% if selected_category_slug %}
+        <input type="hidden" name="category" value="{{ selected_category_slug }}">
+    {% endif %}
+    <input type="search" name="q" value="{{ query }}" class="form-control qm-search-input"
+           placeholder="{{ 'Search rings, bracelets, necklaces...'|tr }}" aria-label="{{ 'Search bijouterie'|tr }}">
+    <button type="submit" class="qm-search-btn" aria-label="{{ 'Search'|tr }}">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+</form>
+
+{# ── Horizontal Category Chips ── #}
+<div class="qm-chips-scroll mb-3">
+    <a href="{% url 'home:index' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+       class="qm-chip {% if not selected_category_slug %}active{% endif %}">{{ 'All'|tr }}</a>
+    {% for category in categories %}
+        <a href="{% url 'home:index' %}?category={{ category.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}"
+           class="qm-chip {% if selected_category_slug == category.slug %}active{% endif %}">
+            {{ category.name }}
+        </a>
+    {% endfor %}
+    {% if packages %}
+        <a href="{% url 'packages:list' %}" class="qm-chip">🎁 {{ 'Packs'|tr }}</a>
+    {% endif %}
+</div>
+
+{# ── Trust / Fast Delivery Strip ── #}
+<div class="qm-promo-strip d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <span class="qm-trust-why">
+        <svg class="qm-trust-shield" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 2 4 5v6c0 5 3.4 9.6 8 11 4.6-1.4 8-6 8-11V5l-8-3Z" fill="#1f7a3d"/>
+            <path d="m8.5 12 2.2 2.2 4.8-4.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <strong>{{ 'Why trust us'|tr }}</strong>
+    </span>
+    <div class="qm-hero-badges">
+        <span>⚡ {{ 'Fast Command'|tr }}</span>
+        <span>🚚 {{ 'Free over'|tr }} {{ free_shipping_threshold_display }}</span>
+        <span>💳 {{ 'Cash on Delivery'|tr }}</span>
+    </div>
+</div>
+
+{# ── Optional Compact Gift Packs Strip ── #}
+{% if packages and not query and not selected_category_slug %}
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="qm-section-label">{{ 'Curated Packs'|tr }}</span>
+        <a href="{% url 'packages:list' %}" class="small text-decoration-none text-muted">{{ 'See all →'|tr }}</a>
+    </div>
+    <div class="qm-chips-scroll qm-packs-row mb-3">
+        {% for pkg in packages %}
+            <a href="{{ pkg.get_absolute_url }}" class="qm-pack-card">
+                <img src="{% if pkg.display_image %}{{ pkg.display_image.url }}{% else %}{% static 'img/packages_gift_box.png' %}{% endif %}" alt="{{ pkg.name }}">
+                <div class="min-w-0">
+                    <div class="fw-semibold small text-truncate">{{ pkg.name }}</div>
+                    <div class="fw-bold" style="font-size: 0.8rem; color: #a67c00;">{{ pkg.final_price|floatformat:0 }} MAD</div>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if discount_products and not query and not selected_category_slug %}
+<section class="qm-deals" aria-labelledby="qm-deals-title">
+    <div class="qm-deals-inner">
+        <div class="qm-deals-head">
+            <div>
+                <span class="qm-deals-eyebrow">{{ 'Limited-time offers'|tr }}</span>
+                <h2 class="qm-deals-title" id="qm-deals-title">{{ 'This week’s discounts'|tr }}</h2>
+                <p class="qm-deals-sub">{{ 'Selected pieces at their lowest price of the season.'|tr }}</p>
+            </div>
+            <div class="qm-deals-nav">
+                <button type="button" class="qm-deals-arrow" data-qm-deals-prev aria-label="{{ 'Previous discounts'|tr }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+                    </svg>
+                </button>
+                <button type="button" class="qm-deals-arrow" data-qm-deals-next aria-label="{{ 'Next discounts'|tr }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="qm-deals-track" id="qm-deals-track" tabindex="0"
+             aria-label="{{ 'Discounted products, swipe or scroll horizontally'|tr }}">
+            {% for product in discount_products %}
+                <article class="qm-deal-card">
+                    <a href="{{ product.get_absolute_url }}" class="qm-deal-media">
+                        {% if product.main_image %}
+                            <img src="{{ product.main_image.url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                            <img src="{% static 'img/placeholder.svg' %}" alt="{{ product.name }}" loading="lazy">
+                        {% endif %}
+                        <span class="qm-deal-badge">-{{ product.discount_percentage }}%</span>
+                    </a>
+                    <div class="qm-deal-body">
+                        <span class="qm-deal-category">{{ product.category.name }}</span>
+                        <a href="{{ product.get_absolute_url }}" class="qm-deal-name">{{ product.name }}</a>
+                        <div class="qm-deal-prices">
+                            <span class="qm-deal-price-now">{{ product.current_price|floatformat:0 }} <small>MAD</small></span>
+                            <s class="qm-deal-price-old">{{ product.price|floatformat:0 }} MAD</s>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ── 2-Column QuickMarket Product Grid ── #}
+<div class="d-flex align-items-center justify-content-between mb-2">
+    <span class="qm-section-label">
+        {% if query %}{{ 'Results for'|tr }} "{{ query }}"{% elif selected_category_slug %}{{ selected_category_slug|title }}{% else %}{{ 'QuickMarket Picks'|tr }}{% endif %}
+    </span>
+    <a href="{% url 'products:list' %}" class="small text-decoration-none text-muted">{{ 'Full catalog →'|tr }}</a>
+</div>
+
+{% if products %}
+    <div class="qm-grid mb-4" id="qm-product-grid" data-qm-product-grid>
+        {% for product in products %}
+            {% include "products/includes/product_card.html" with product=product %}
+        {% endfor %}
+    </div>
+    <div class="qm-see-more-wrap d-none" data-qm-see-more-wrap>
+        <button type="button" class="qm-see-more" data-qm-see-more aria-expanded="false" aria-controls="qm-product-grid">
+            <span>{{ 'See more'|tr }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+            </svg>
+        </button>
+    </div>
+{% else %}
+    <div class="qm-card p-4 text-center my-4">
+        <p class="mb-2 fw-semibold">{{ 'No bijouterie found'|tr }}</p>
+        <p class="small text-muted mb-3">{{ 'Try clearing your search or picking another category.'|tr }}</p>
+        <a href="{% url 'home:index' %}" class="btn btn-dark btn-sm rounded-pill px-4">{{ 'Reset filters'|tr }}</a>
+    </div>
+{% endif %}
+{% endblock %}

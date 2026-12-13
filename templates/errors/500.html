@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load core_tags %}
+
+{% block title %}Server error — Maira Bijouterie{% endblock %}
+
+{% block main_classes %}container my-5{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-1 fw-bold" style="font-family:var(--maira-serif); color:var(--maira-gold);">500</h1>
+    <p class="lead">{{ "Something went wrong on our end."|tr }}</p>
+    <p class="text-muted">{{ 'Please try again in a few minutes, or contact us on WhatsApp for help.'|tr }}</p>
+    <div class="d-flex justify-content-center gap-2 mt-3">
+        <a class="btn btn-gold" href="{% url 'home:index' %}">{{ 'Back to home'|tr }}</a>
+        {% whatsapp_href as error_whatsapp_href %}
+        {% if error_whatsapp_href %}<a class="btn btn-outline-dark" href="{{ error_whatsapp_href }}">{{ 'WhatsApp support'|tr }}</a>{% endif %}
+    </div>
+</div>
+{% endblock %}

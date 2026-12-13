@@ -1,0 +1,96 @@
+"""Forms for the orders app: checkout shipping + payment details."""
+from django import forms
+
+from apps.core.translation import translate
+
+from .models import PaymentMethod
+
+
+class CheckoutForm(forms.Form):
+    """Shipping address, contact details and payment method (mobile-optimized)."""
+
+    full_name = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control qm-input",
+                "placeholder": "Full name",
+                "autocomplete": "name",
+            }
+        ),
+    )
+    phone = forms.CharField(
+        max_length=20,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control qm-input",
+                "placeholder": "06 12 34 56 78",
+                "inputmode": "tel",
+                "autocomplete": "tel",
+            }
+        ),
+    )
+    city = forms.CharField(
+        max_length=100,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control qm-input",
+                "placeholder": "Casablanca, Rabat, Marrakech...",
+                "autocomplete": "address-level2",
+            }
+        ),
+    )
+    address = forms.CharField(
+        max_length=255,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control qm-input",
+                "placeholder": "Street, building, apartment",
+                "autocomplete": "street-address",
+            }
+        ),
+    )
+    postal_code = forms.CharField(
+        max_length=10,
+        required=False,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control qm-input",
+                "placeholder": "Optional",
+                "inputmode": "numeric",
+            }
+        ),
+    )
+    payment_method = forms.ChoiceField(
+        choices=PaymentMethod.choices,
+        initial=PaymentMethod.CASH_ON_DELIVERY,
+        widget=forms.RadioSelect,
+    )
+    notes = forms.CharField(
+        required=False,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control qm-input",
+                "rows": 2,
+                "placeholder": "Optional delivery instructions.",
+            }
+        ),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        labels = {
+            "full_name": "Full name",
+            "phone": "Phone",
+            "city": "City",
+            "address": "Delivery address",
+            "postal_code": "Postal code",
+            "payment_method": "Payment Method",
+            "notes": "Order notes",
+        }
+        for name, label in labels.items():
+            self.fields[name].label = translate(label)
+        self.fields["payment_method"].choices = [
+            (value, translate(label))
+            for value, label in PaymentMethod.choices
+        ]

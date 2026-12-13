@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static core_tags i18n %}
+{% get_current_language as CURRENT_LANGUAGE %}
+
+{% block title %}Contact us — Maira Bijouterie{% endblock %}
+
+{% block meta_description %}Get in touch with Maira Bijouterie — WhatsApp support, Instagram and email.{% endblock %}
+
+{% block main_classes %}qm-contact-page{% endblock %}
+
+{% block content %}
+<div class="qm-contact-top">
+    <nav aria-label="breadcrumb" class="small mb-5">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'home:index' %}" class="text-decoration-none text-dark">{{ 'Home'|tr }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ 'Contact'|tr }}</li>
+        </ol>
+    </nav>
+
+    <div class="qm-contact-intro">
+        <p class="text-overline mb-2">{{ 'Get in touch'|tr }}</p>
+        <h1 class="section-title mb-3" style="font-size: 2.4rem; line-height: 1.15;">{{ "We'd love to"|tr }} {{ 'hear from you.'|tr }}</h1>
+        <p class="brand-story-text mb-4">{{ 'Questions about an order, sizing, or a custom piece? Reach us any day of the week — in French or Arabic.'|tr }}</p>
+    </div>
+</div>
+
+<div class="qm-contact-showcase">
+    <img src="{% static 'img/contact_jewelry_boxes.webp' %}" alt="{{ 'Maira Bijouterie jewellery boxes'|tr }}" width="1344" height="756" loading="lazy">
+
+    <a class="qm-contact-hotspot qm-contact-hotspot--instagram"
+       href="https://www.instagram.com/maira_bijouterie/"
+       target="_blank" rel="noopener"
+       aria-label="{{ 'Message us on Instagram'|tr }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M17.5 6.5h.01"/>
+        </svg>
+        <span class="qm-contact-hotspot-label">Instagram</span>
+    </a>
+
+    {% whatsapp_href as contact_whatsapp_href %}
+    {% if contact_whatsapp_href %}
+        <a class="qm-contact-hotspot qm-contact-hotspot--whatsapp"
+           href="{{ contact_whatsapp_href }}"
+           target="_blank" rel="noopener"
+           aria-label="{{ 'Chat with us on WhatsApp'|tr }}">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zm-5.607 12.2h-.003a6.58 6.58 0 0 1-3.352-.918l-.24-.143-2.494.654.666-2.432-.157-.25a6.56 6.56 0 0 1-1.006-3.507c.002-3.626 2.953-6.577 6.585-6.577a6.54 6.54 0 0 1 4.653 1.93 6.55 6.55 0 0 1 1.925 4.658c-.002 3.626-2.953 6.577-6.577 6.577zm3.607-4.926c-.197-.099-1.17-.578-1.352-.644-.181-.066-.313-.099-.445.099-.132.198-.511.644-.626.776-.115.132-.23.149-.427.05-.197-.099-.832-.307-1.585-.977-.586-.523-.98-1.169-1.096-1.366-.115-.198-.012-.305.087-.403.089-.088.197-.23.296-.346.099-.115.132-.198.198-.33.066-.132.033-.247-.016-.346-.05-.099-.445-1.072-.61-1.468-.16-.386-.323-.334-.445-.34-.115-.006-.247-.007-.379-.007a.73.73 0 0 0-.528.247c-.181.198-.693.677-.693 1.65s.71 1.915.809 2.047c.099.132 1.396 2.132 3.383 2.99.473.204.842.326 1.13.417.475.151.907.13 1.249.079.381-.057 1.17-.478 1.335-.94.165-.462.165-.858.115-.94-.05-.083-.181-.132-.379-.23z"/>
+            </svg>
+            <span class="qm-contact-hotspot-label">WhatsApp</span>
+        </a>
+    {% else %}
+        <span class="qm-contact-hotspot qm-contact-hotspot--whatsapp is-disabled"
+              role="link" aria-disabled="true" tabindex="-1"
+              title="{{ 'WhatsApp coming soon'|tr }}">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zm-5.607 12.2h-.003a6.58 6.58 0 0 1-3.352-.918l-.24-.143-2.494.654.666-2.432-.157-.25a6.56 6.56 0 0 1-1.006-3.507c.002-3.626 2.953-6.577 6.585-6.577a6.54 6.54 0 0 1 4.653 1.93 6.55 6.55 0 0 1 1.925 4.658c-.002 3.626-2.953 6.577-6.577 6.577zm3.607-4.926c-.197-.099-1.17-.578-1.352-.644-.181-.066-.313-.099-.445.099-.132.198-.511.644-.626.776-.115.132-.23.149-.427.05-.197-.099-.832-.307-1.585-.977-.586-.523-.98-1.169-1.096-1.366-.115-.198-.012-.305.087-.403.089-.088.197-.23.296-.346.099-.115.132-.198.198-.33.066-.132.033-.247-.016-.346-.05-.099-.445-1.072-.61-1.468-.16-.386-.323-.334-.445-.34-.115-.006-.247-.007-.379-.007a.73.73 0 0 0-.528.247c-.181.198-.693.677-.693 1.65s.71 1.915.809 2.047c.099.132 1.396 2.132 3.383 2.99.473.204.842.326 1.13.417.475.151.907.13 1.249.079.381-.057 1.17-.478 1.335-.94.165-.462.165-.858.115-.94-.05-.083-.181-.132-.379-.23z"/>
+            </svg>
+            <span class="qm-contact-hotspot-label">WhatsApp</span>
+        </span>
+    {% endif %}
+
+    <span class="qm-contact-hotspot qm-contact-hotspot--email is-disabled"
+          role="link" aria-disabled="true" tabindex="-1"
+          title="{{ 'Email coming soon'|tr }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="m22 4-10 9L2 4"/>
+        </svg>
+        <span class="qm-contact-hotspot-label">Email</span>
+    </span>
+</div>
+{% endblock %}
