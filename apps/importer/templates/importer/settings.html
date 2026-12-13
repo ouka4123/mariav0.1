@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Importer settings — Maira Bijouterie{% endblock %}
+{% block main_classes %}container my-4 px-3{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/importer.css' %}">{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <a href="{% url 'importer:list' %}" class="small text-muted text-decoration-none">← All imports</a>
+        <h1 class="qm-page-title mb-1 mt-2">Importer settings</h1>
+        <p class="text-muted small mb-0">Pricing rules apply to every draft that is not published or manually overridden.</p>
+    </div>
+    <form method="post" action="{% url 'importer:recalculate_all' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-dark rounded-pill px-3" type="submit">Recalculate all drafts</button>
+    </form>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} py-2">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="qi-panel">
+            <h2>Pricing & processing</h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="row g-3">
+                    {% for field in form %}
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small text-muted mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text small">{{ field.help_text }}</div>{% endif %}
+                            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <button class="btn btn-dark rounded-pill px-4 mt-3" type="submit">Save settings</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="qi-panel">
+            <h2>How pricing works</h2>
+            <ul class="small text-muted mb-0 ps-3">
+                <li>Selling price = confirmed supplier price + the configured margin (default 20).</li>
+                <li>If the supplier price is missing or below the confidence threshold, the selling price stays <strong>empty</strong> and the draft shows “Missing supplier price”.</li>
+                <li>Confidence threshold: prices below this value are never auto-priced.</li>
+                <li>Supplier prices are stored only in the importer and are never exposed on the public storefront.</li>
+                <li>Manual overrides win until you recalculate.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -41,6 +41,7 @@
             <span class="qm-dh-sep" aria-hidden="true"></span>
             <a href="{% url 'dashboard:home' %}" class="qm-dh-staff">Staff</a>
             <a href="{% url 'dashboard:quick_product' %}" class="qm-dh-staff">+ Add Product</a>
+            <a href="{% url 'importer:list' %}" class="qm-dh-staff">{{ 'Telegram Imports'|tr }}</a>
         {% endif %}
     </nav>
 </header>
@@ -108,6 +109,7 @@
                 <div class="mobile-drawer-divider"></div>
                 <p class="mobile-drawer-section-label">{{ 'Manager Tools'|tr }}</p>
                 <a href="{% url 'dashboard:quick_product' %}" class="mobile-drawer-link fw-semibold" style="color:var(--maira-accent);">+ {{ 'Quick Add Product'|tr }}</a>
+                <a href="{% url 'importer:list' %}" class="mobile-drawer-link">{{ 'Telegram Imports'|tr }}</a>
                 <a href="{% url 'dashboard:admin' %}" class="mobile-drawer-link">{{ 'Staff Dashboard'|tr }}</a>
                 <a href="/admin/" class="mobile-drawer-link">{{ 'Django Admin'|tr }}</a>
             {% endif %}

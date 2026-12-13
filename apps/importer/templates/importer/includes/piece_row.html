@@ -1,0 +1,21 @@
+<div class="qi-piece-row">
+    {{ pform.id }}
+    <div class="row g-2 align-items-end">
+        <div class="col-7 col-md-4">
+            <label class="form-label small text-muted mb-1">Piece</label>{{ pform.name }}
+        </div>
+        <div class="col-3 col-md-2">
+            <label class="form-label small text-muted mb-1">Qty</label>{{ pform.quantity }}
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label small text-muted mb-1">Notes</label>{{ pform.notes }}
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label small text-muted mb-1">Photo</label>{{ pform.image }}
+        </div>
+        <div class="col-12 d-flex gap-3">
+            <div class="form-check">{{ pform.DELETE }}<label class="form-check-label small ms-1">Remove</label></div>
+        </div>
+    </div>
+    {% for error in pform.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+</div>

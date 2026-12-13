@@ -1,0 +1,239 @@
+/* Telegram importer dashboard styles. Scoped to qi-/qm- classes. */
+
+.qi-status-strip {
+    display: flex;
+    gap: .5rem;
+    overflow-x: auto;
+    padding-bottom: .35rem;
+    scrollbar-width: thin;
+}
+.qi-stat {
+    flex: 0 0 auto;
+    min-width: 104px;
+    padding: .6rem .85rem;
+    border: 1px solid #e6e0d4;
+    border-radius: 14px;
+    background: #fffdf9;
+    text-decoration: none;
+    color: #3d352a;
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.qi-stat:hover { border-color: #c9b98f; transform: translateY(-1px); }
+.qi-stat.active { border-color: #1f1b16; box-shadow: 0 0 0 1px #1f1b16 inset; }
+.qi-stat-value { font-size: 1.25rem; font-weight: 700; line-height: 1; }
+.qi-stat-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #7c705d; }
+
+.qi-filter-card {
+    background: #fffdf9;
+    border: 1px solid #e6e0d4;
+    border-radius: 16px;
+    padding: 1rem;
+}
+.qi-filter-card .qm-input { border-radius: 10px; }
+
+.qi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1rem;
+}
+
+.qi-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #e8e2d6;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px -24px rgba(40, 30, 10, .5);
+}
+.qi-card-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: #f4efe6;
+}
+.qi-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qi-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #a89a82;
+    font-size: .8rem;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+.qi-status {
+    position: absolute;
+    top: .6rem;
+    left: .6rem;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, .92);
+    color: #443a2b;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.qi-status-processing { color: #8a6a00; }
+.qi-status-needs_review { color: #8a4b00; }
+.qi-status-missing_supplier_price { color: #a1241b; background: #fff0ee; }
+.qi-status-ready_to_publish { color: #14532d; background: #eefaf0; }
+.qi-status-published { color: #0b5c4a; background: #e6f7f2; }
+.qi-status-failed, .qi-status-rejected { color: #8b1e1e; background: #fdecec; }
+.qi-dup {
+    position: absolute;
+    top: .6rem;
+    right: .6rem;
+    padding: .2rem .5rem;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 700;
+    background: #fff4d6;
+    color: #8a5a00;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+
+.qi-card-body { padding: .9rem 1rem 1rem; display: flex; flex-direction: column; gap: .6rem; }
+.qi-card-title { font-size: 1.02rem; margin: 0; line-height: 1.25; }
+.qi-card-sub { font-size: .76rem; color: #857a68; }
+.qi-import-id { font-size: .72rem; color: #a1957f; font-variant-numeric: tabular-nums; }
+
+.qi-attributes { display: flex; flex-wrap: wrap; gap: .3rem; }
+.qi-chip {
+    font-size: .7rem;
+    padding: .18rem .5rem;
+    border-radius: 999px;
+    background: #f6f1e7;
+    color: #5a5142;
+    border: 1px solid #ece4d4;
+}
+
+.qi-prices {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: .5rem;
+    padding-top: .3rem;
+    border-top: 1px dashed #ece4d4;
+}
+.qi-price-label { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: #988b75; }
+.qi-selling { color: #0f5132; }
+.qi-warn { display: block; font-size: .68rem; color: #a1241b; }
+
+.qi-counts { display: flex; gap: .9rem; font-size: .76rem; color: #6d6250; }
+
+.qi-source {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    font-size: .74rem;
+    color: #6d6250;
+    border-top: 1px dashed #ece4d4;
+    padding-top: .5rem;
+}
+.qi-source-link { color: #1f6feb; text-decoration: none; white-space: nowrap; }
+.qi-source-link:hover { text-decoration: underline; }
+.qi-source-missing { color: #a1957f; white-space: nowrap; }
+
+.qi-card-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.qi-card-actions form { margin: 0; }
+
+.qi-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 1rem;
+    border: 1px dashed #d9cfbd;
+    border-radius: 18px;
+    background: #fffdf9;
+}
+
+/* Detail page */
+.qi-detail-head { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: flex-start; }
+.qi-panel {
+    background: #fffdf9;
+    border: 1px solid #e6e0d4;
+    border-radius: 16px;
+    padding: 1rem 1.1rem;
+}
+.qi-panel h2 { font-size: 1rem; margin-bottom: .75rem; letter-spacing: .01em; }
+.qi-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; }
+.qi-thumb { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid #e6e0d4; background: #f4efe6; }
+.qi-thumb img, .qi-thumb video { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+.qi-thumb-tools { display: flex; flex-wrap: wrap; gap: .25rem; padding: .35rem; background: #fff; }
+.qi-thumb-tools .btn { padding: .1rem .4rem; font-size: .68rem; }
+.qi-main-badge { position: absolute; top: .35rem; left: .35rem; font-size: .62rem; background: #1f1b16; color: #fff; border-radius: 999px; padding: .1rem .4rem; }
+.qi-log { font-size: .78rem; border-bottom: 1px dashed #ece4d4; padding: .4rem 0; }
+.qi-log-level-warning { color: #8a5a00; }
+.qi-log-level-error { color: #8b1e1e; }
+.qi-missing { display: flex; flex-wrap: wrap; gap: .3rem; }
+.qi-missing span { font-size: .7rem; background: #fff0ee; color: #a1241b; border-radius: 999px; padding: .15rem .5rem; }
+.qi-confidence { font-size: .68rem; color: #988b75; }
+.qi-variation-row, .qi-piece-row {
+    border: 1px solid #ece4d4;
+    border-radius: 12px;
+    padding: .7rem;
+    margin-bottom: .6rem;
+    background: #fff;
+}
+.qi-formset-empty { font-size: .78rem; color: #988b75; }
+
+/* Photo editor modal */
+.qi-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    background: rgba(24, 20, 15, .55);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
+}
+.qi-modal[hidden] { display: none; }
+.qi-modal-card {
+    background: #fffdf9;
+    border-radius: 16px;
+    border: 1px solid #e6e0d4;
+    padding: 1rem;
+    width: 100%;
+    max-width: 720px;
+    margin: 2rem auto;
+}
+.qi-crop-stage {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    touch-action: none;
+    user-select: none;
+    background: #111;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.qi-crop-stage canvas { display: block; max-width: 100%; height: auto; }
+.qi-crop-box {
+    position: absolute;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, .45);
+    cursor: move;
+    box-sizing: border-box;
+}
+.qi-crop-handle {
+    position: absolute;
+    right: -7px;
+    bottom: -7px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #d4af37;
+    border: 2px solid #fff;
+    cursor: nwse-resize;
+}
+
+@media (max-width: 576px) {
+    .qi-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}

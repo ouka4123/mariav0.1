@@ -72,6 +72,28 @@ class Material(TimeStampedModel):
         super().save(*args, **kwargs)
 
 
+class Finish(TimeStampedModel):
+    """Surface treatment applied to a piece (gold plated, XP gold...).
+
+    Finish is deliberately separate from Material and Color: a stainless
+    steel piece can have a gold-plated finish and a gold-tone colour.
+    """
+
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
+
+    class Meta:
+        ordering = ("name",)
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+
 class Color(TimeStampedModel):
     """Colour option available for a product."""
 
@@ -109,6 +131,21 @@ class Size(TimeStampedModel):
         super().save(*args, **kwargs)
 
 
+class ProductType(models.TextChoices):
+    """Broad jewellery type, independent from the merchandising category."""
+
+    NECKLACE = "necklace", "Necklace"
+    BRACELET = "bracelet", "Bracelet"
+    EARRINGS = "earrings", "Earrings"
+    RING = "ring", "Ring"
+    WATCH = "watch", "Watch"
+    SET = "set", "Set / ensemble"
+    ANKLET = "anklet", "Anklet"
+    BROOCH = "brooch", "Brooch"
+    PENDANT = "pendant", "Pendant"
+    OTHER = "other", "Other"
+
+
 class Product(TimeStampedModel):
     """A single sellable product in the catalogue."""
 
@@ -139,6 +176,32 @@ class Product(TimeStampedModel):
         related_name="products",
         null=True,
         blank=True,
+    )
+    finish = models.ForeignKey(
+        Finish,
+        on_delete=models.PROTECT,
+        related_name="products",
+        null=True,
+        blank=True,
+        help_text="Surface treatment, e.g. gold plated. Not the same as colour.",
+    )
+    color = models.ForeignKey(
+        Color,
+        on_delete=models.PROTECT,
+        related_name="base_products",
+        null=True,
+        blank=True,
+        help_text="Primary display colour of the product.",
+    )
+    product_type = models.CharField(
+        max_length=30,
+        choices=ProductType.choices,
+        blank=True,
+        help_text="Jewellery type such as necklace or earrings.",
+    )
+    included_pieces = models.TextField(
+        blank=True,
+        help_text="Pieces included in an ensemble, one per line.",
     )
     brand = models.ForeignKey(
         Brand,

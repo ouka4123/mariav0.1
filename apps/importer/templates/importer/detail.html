@@ -1,0 +1,415 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ draft.display_name }} — Import review{% endblock %}
+{% block main_classes %}container-fluid my-4 px-3 px-lg-5{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/importer.css' %}">{% endblock %}
+
+{% block content %}
+<div class="qi-detail-head mb-4">
+    <div>
+        <a href="{% url 'importer:list' %}" class="small text-muted text-decoration-none">← All imports</a>
+        <span class="qm-eyebrow d-block mt-2">Draft #{{ draft.pk }}</span>
+        <h1 class="qm-page-title mb-1">{{ draft.display_name }}</h1>
+        <p class="text-muted small mb-2">
+            {% if is_copy %}
+                ⚠ This message was posted/copied without Telegram forward metadata, so the original channel could not be verified.
+            {% else %}
+                Forwarded from <strong>{{ source_channel|default:"unknown channel" }}</strong>
+                {% if source_message_id %}· message {{ source_message_id }}{% endif %}
+                {% if source_message_date %}· {{ source_message_date|date:"Y-m-d H:i" }}{% endif %}
+            {% endif %}
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            {% if ai_configured %}
+                <span class="qi-chip" title="Gemini is configured; the offline parser is still merged in.">AI: {{ ai_model }}</span>
+            {% else %}
+                <span class="qi-chip" title="No Gemini key: the offline parser runs alone.">AI: offline parser only</span>
+            {% endif %}
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="qi-status position-static qi-status-{{ draft.status }}{% if draft.is_rejected %} qi-status-rejected{% endif %}">
+                {% if draft.is_rejected %}Rejected{% else %}{{ draft.get_status_display }}{% endif %}
+            </span>
+            <span class="qi-chip">{{ draft.get_grouping_type_display }}</span>
+            {% if draft.duplicate_count %}
+                <span class="qi-dup position-static">⚠ {{ draft.duplicate_count }} possible duplicate(s)</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if source_url %}
+            <a href="{{ source_url }}" target="_blank" rel="noopener" class="btn btn-outline-dark rounded-pill px-3">
+                Original post ↗ <small class="text-muted">({{ source_url_kind }})</small>
+            </a>
+        {% else %}
+            <span class="btn btn-outline-secondary rounded-pill px-3 disabled" title="Telegram did not provide a usable link">No source link</span>
+        {% endif %}
+        {% if published_product %}
+            <a href="{{ published_product.get_absolute_url }}" class="btn btn-success rounded-pill px-3">View live product</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if messages %}
+    <div class="mb-3">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} py-2 mb-2">{{ message }}</div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if draft.failure_reason %}
+    <div class="alert alert-warning py-2 small"><strong>Processing note:</strong> {{ draft.failure_reason }}</div>
+{% endif %}
+
+{% if draft.missing_fields %}
+    <div class="qi-panel mb-3">
+        <h2 class="mb-2">Missing or unconfirmed</h2>
+        <div class="qi-missing">
+            {% for field in draft.missing_field_labels %}<span>{{ field }}</span>{% endfor %}
+        </div>
+        <p class="small text-muted mt-2 mb-0">Nothing here is guessed. Fill it in manually or re-run the AI extraction.</p>
+    </div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-12 col-xl-7">
+        <div class="qi-panel mb-3">
+            <h2>Product details</h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit">
+                {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="row g-3">
+                    {% for field in form %}
+                        <div class="{% if field.name == 'description' or field.name == 'included_pieces' %}col-12{% else %}col-12 col-md-6{% endif %}">
+                            <label class="form-label small text-muted mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text small">{{ field.help_text }}</div>{% endif %}
+                            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    {% if variation_colours|length >= 2 %}
+                        <div class="col-12">
+                            <div class="alert alert-light border small mb-0">
+                                Colours come from the variations:
+                                <strong>{{ variation_colours|join:", " }}</strong>.
+                                Edit them in the Variations panel.
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button class="btn btn-dark rounded-pill px-4" type="submit">Save details</button>
+                    <button class="btn btn-outline-dark rounded-pill px-4" type="submit" name="action" value="recalc_price">Recalculate price</button>
+                </div>
+                <p class="small text-muted mt-2 mb-0">
+                    Selling price = confirmed supplier price + {{ settings_obj.profit_margin }} {{ settings_obj.currency }} margin, unless you tick a manual override.
+                    Supplier prices are <strong>never</strong> shown on the public storefront.
+                </p>
+            </form>
+        </div>
+
+        <div class="qi-panel mb-3">
+            <h2>Variations</h2>
+            <form method="post" class="mb-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="detect_colours">
+                <button class="btn btn-outline-dark rounded-pill px-3" type="submit">Detect colours from photos</button>
+                <span class="small text-muted ms-2">One editable variation per colour found in the photos.</span>
+            </form>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="variations">
+                {{ variation_formset.management_form }}
+                {% if variation_formset.non_form_errors %}<div class="alert alert-danger py-2 small">{{ variation_formset.non_form_errors }}</div>{% endif %}
+                <div id="variations-forms">
+                    {% for vform in variation_formset.forms %}
+                        {% include "importer/includes/variation_row.html" with vform=vform %}
+                    {% empty %}
+                        <p class="qi-formset-empty">No variations. This is a single product.</p>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-outline-dark rounded-pill px-3 mt-2" data-add-form="variations">+ Add another variation</button>
+                <div class="mt-3">
+                    <button class="btn btn-dark rounded-pill px-4" type="submit">Save variations</button>
+                </div>
+                <template id="variations-empty">
+                    {% include "importer/includes/variation_row.html" with vform=variation_formset.empty_form %}
+                </template>
+            </form>
+        </div>
+
+        <div class="qi-panel mb-3">
+            <h2>Included pieces (ensemble / set)</h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="pieces">
+                {{ piece_formset.management_form }}
+                {% if piece_formset.non_form_errors %}<div class="alert alert-danger py-2 small">{{ piece_formset.non_form_errors }}</div>{% endif %}
+                <div id="pieces-forms">
+                    {% for pform in piece_formset.forms %}
+                        {% include "importer/includes/piece_row.html" with pform=pform %}
+                    {% empty %}
+                        <p class="qi-formset-empty">No pieces listed. Add a row for a set, or leave empty for a single piece.</p>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-outline-dark rounded-pill px-3 mt-2" data-add-form="pieces">+ Add another piece</button>
+                <div class="mt-3">
+                    <button class="btn btn-dark rounded-pill px-4" type="submit">Save pieces</button>
+                </div>
+                <template id="pieces-empty">
+                    {% include "importer/includes/piece_row.html" with pform=piece_formset.empty_form %}
+                </template>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="qi-panel mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="mb-0">Photos</h2>
+            </div>
+            {% if lens_public_upload %}
+                <p class="small text-muted mb-2">
+                    <strong>Google Lens</strong> opens a real result page. The first click
+                    uploads a temporary public copy of that photo to a free image host
+                    (catbox.moe), because Google cannot fetch a local address.
+                </p>
+            {% endif %}
+            <div class="qi-gallery">
+                {% for row in asset_rows %}
+                    <div class="qi-thumb">
+                        {% if row.asset.is_video %}
+                            <video src="{{ row.url }}" controls preload="metadata"></video>
+                        {% else %}
+                            <img src="{{ row.url }}" alt="Draft media" loading="lazy">
+                        {% endif %}
+                        {% if draft.main_media_id == row.asset.pk %}<span class="qi-main-badge">Main</span>{% endif %}
+                        <div class="qi-thumb-tools">
+                            {% if not row.asset.is_video %}
+                                <button type="button" class="btn btn-outline-dark"
+                                        data-edit-asset="{{ row.asset.pk }}"
+                                        data-edit-src="{{ row.url }}"
+                                        data-edit-label="{{ row.asset.get_kind_display }} #{{ row.asset.pk }}">Edit</button>
+                            {% endif %}
+                            {% if not row.asset.is_video and draft.main_media_id != row.asset.pk %}
+                                <form method="post">{% csrf_token %}
+                                    <input type="hidden" name="action" value="set_main">
+                                    <input type="hidden" name="asset_id" value="{{ row.asset.pk }}">
+                                    <button class="btn btn-outline-dark" type="submit">Main</button>
+                                </form>
+                            {% endif %}
+                            {% if row.asset.source_url %}
+                                <a class="btn btn-outline-secondary" href="{{ row.asset.source_url }}" target="_blank" rel="noopener">Source ↗</a>
+                            {% endif %}
+                            <form method="post">{% csrf_token %}
+                                <input type="hidden" name="action" value="detach_asset">
+                                <input type="hidden" name="asset_id" value="{{ row.asset.pk }}">
+                                <button class="btn btn-outline-danger" type="submit" title="Remove from this draft; the original file is kept">Detach</button>
+                            </form>
+                        </div>
+                        <div class="px-2 pb-2 d-flex flex-wrap gap-2">
+                            {% if row.asset.is_video %}
+                                <a class="small" href="{{ row.url }}" download>Download</a>
+                            {% else %}
+                                <a class="small" href="{% url 'importer:lens_asset' row.asset.pk %}" target="_blank" rel="noopener">Google Lens ↗</a>
+                                <a class="small" href="{{ row.url }}" download>Download</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="qi-formset-empty">No photos attached to this draft.</p>
+                {% endfor %}
+            </div>
+
+            {% if message_media %}
+                <h3 class="h6 mt-3">Original message media (preserved)</h3>
+                <div class="qi-gallery">
+                    {% for asset in message_media %}
+                        <div class="qi-thumb">
+                            {% if asset.is_video %}
+                                <video src="{{ asset.url }}" controls preload="metadata"></video>
+                            {% else %}
+                                <img src="{{ asset.url }}" alt="Original media" loading="lazy">
+                            {% endif %}
+                            <div class="px-2 py-1 small text-muted">{{ asset.get_kind_display }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if not draft.published_product %}
+        <div class="qi-panel mb-3">
+            <h2>Before publishing</h2>
+            <ul class="list-unstyled small mb-2">
+                {% for label, ready in publish_checklist %}
+                    <li class="{% if ready %}text-success{% else %}text-danger{% endif %}">
+                        {% if ready %}✓{% else %}✗{% endif %} {{ label }}
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if publish_missing %}
+                <p class="small text-muted mb-0">
+                    Publish stays blocked until every ✗ item above is fixed. The full
+                    list is shown again if you click Publish.
+                </p>
+            {% else %}
+                <p class="small text-success mb-0">Everything needed is ready.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="qi-panel mb-3">
+            <h2>Review actions</h2>
+            <div class="d-flex flex-wrap gap-2">
+                {% if not draft.is_rejected and draft.status != 'published' %}
+                    <form method="post">{% csrf_token %}
+                        <input type="hidden" name="action" value="approve">
+                        <button class="btn btn-outline-dark rounded-pill px-3" type="submit">Approve draft</button>
+                    </form>
+                    <form method="post">{% csrf_token %}
+                        <input type="hidden" name="action" value="publish">
+                        <button class="btn btn-success rounded-pill px-3" type="submit" title="Publishing approves the draft automatically">Approve &amp; publish</button>
+                    </form>
+                    <form method="post">{% csrf_token %}
+                        <input type="hidden" name="action" value="reject">
+                        <button class="btn btn-outline-danger rounded-pill px-3" type="submit">Reject</button>
+                    </form>
+                {% elif draft.is_rejected %}
+                    <form method="post">{% csrf_token %}
+                        <input type="hidden" name="action" value="restore">
+                        <button class="btn btn-outline-dark rounded-pill px-3" type="submit">Restore draft</button>
+                    </form>
+                {% endif %}
+                <form method="post">{% csrf_token %}
+                    <input type="hidden" name="action" value="retry_ai">
+                    <button class="btn btn-outline-secondary rounded-pill px-3" type="submit">Re-run AI extraction</button>
+                </form>
+                <form method="post">{% csrf_token %}
+                    <input type="hidden" name="action" value="parse_text">
+                    <button class="btn btn-outline-secondary rounded-pill px-3" type="submit" title="Works without a Gemini key">Parse caption text</button>
+                </form>
+                {% if not draft.published_product %}
+                    <form method="post">{% csrf_token %}
+                        <input type="hidden" name="action" value="retry">
+                        <button class="btn btn-outline-secondary rounded-pill px-3" type="submit">Retry import</button>
+                    </form>
+                    <form method="post"
+                          onsubmit="return confirm('Delete draft #{{ draft.pk }} permanently? This cannot be undone.');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete">
+                        <button class="btn btn-outline-danger rounded-pill px-3" type="submit">Delete draft</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="qi-panel mb-3">
+            <h2>Possible duplicates</h2>
+            {% for flag in duplicates %}
+                <div class="qi-variation-row">
+                    <div class="small">
+                        <strong>{{ flag.get_reason_display }}</strong>
+                        {% if flag.score %}· score {{ flag.score|floatformat:2 }}{% endif %}
+                        <br>
+                        {% if flag.matched_draft %}
+                            Matches draft <a href="{% url 'importer:detail' flag.matched_draft.pk %}">#{{ flag.matched_draft.pk }}</a> — {{ flag.matched_draft.display_name }}
+                        {% elif flag.matched_product %}
+                            Matches live product {{ flag.matched_product.name }}
+                        {% endif %}
+                    </div>
+                    <form method="post" class="d-flex gap-1 align-items-center mt-2">{% csrf_token %}
+                        <input type="hidden" name="action" value="duplicate_review">
+                        <input type="hidden" name="flag_id" value="{{ flag.pk }}">
+                        <select name="review_status" class="form-select form-select-sm qm-input" style="width:auto;">
+                            <option value="pending" {% if flag.review_status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="confirmed" {% if flag.review_status == 'confirmed' %}selected{% endif %}>Confirmed duplicate</option>
+                            <option value="dismissed" {% if flag.review_status == 'dismissed' %}selected{% endif %}>Not a duplicate</option>
+                        </select>
+                        <button class="btn btn-sm btn-outline-dark rounded-pill" type="submit">Save</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="qi-formset-empty mb-0">No duplicate flags. Nothing is ever deleted automatically.</p>
+            {% endfor %}
+        </div>
+
+        <div class="qi-panel">
+            <h2>Processing log</h2>
+            {% for entry in logs %}
+                <div class="qi-log qi-log-level-{{ entry.level }}">
+                    <span class="text-muted">{{ entry.created_at|date:"Y-m-d H:i" }}</span>
+                    · <strong>{{ entry.stage }}</strong>
+                    · {{ entry.text }}
+                </div>
+            {% empty %}
+                <p class="qi-formset-empty mb-0">No log entries.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if draft.source_text %}
+    <div class="qi-panel mt-3">
+        <h2>Original supplier text</h2>
+        <pre class="small mb-0" style="white-space:pre-wrap;">{{ draft.source_text }}</pre>
+    </div>
+{% endif %}
+
+<script type="application/json" id="qi-media-map">{
+{% for row in asset_rows %}"{{ row.asset.pk }}": "{{ row.url|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}
+}</script>
+
+<div class="qi-modal" id="qi-image-editor" hidden>
+    <div class="qi-modal-card" role="dialog" aria-modal="true" aria-labelledby="qi-editor-title">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="mb-0" id="qi-editor-title">Edit photo</h2>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-editor-close>Close</button>
+        </div>
+        <p class="small text-muted mb-2">
+            Drag inside the photo to select a crop. Drag the corner to resize.
+            Saving always creates a new image; the original is kept.
+        </p>
+        <div class="qi-crop-stage" id="qi-crop-stage">
+            <canvas id="qi-crop-canvas"></canvas>
+            <div class="qi-crop-box" id="qi-crop-box"><span class="qi-crop-handle"></span></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 my-2">
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" data-editor-rotate="-90">⟲ Rotate left</button>
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" data-editor-rotate="90">⟳ Rotate right</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-editor-reset>Reset crop</button>
+            <span class="small text-muted" id="qi-editor-label"></span>
+        </div>
+        <form method="post" id="qi-edit-form" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit_image">
+            {{ edit_form.asset_id }}
+            {{ edit_form.x }}
+            {{ edit_form.y }}
+            {{ edit_form.width }}
+            {{ edit_form.height }}
+            <div class="row g-2 align-items-end">
+                <div class="col-6 col-md-4">
+                    <label class="form-label small text-muted mb-1">Rotation</label>
+                    {{ edit_form.rotation }}
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label small text-muted mb-1">Link to variation</label>
+                    {{ edit_form.variation }}
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="form-check">{{ edit_form.make_main }}<label class="form-check-label small ms-1" for="{{ edit_form.make_main.id_for_label }}">Set as main photo</label></div>
+                </div>
+            </div>
+            <button class="btn btn-dark rounded-pill px-4 mt-3" type="submit">Save as new image</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/importer.js' %}" defer></script>
+{% endblock %}

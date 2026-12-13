@@ -50,3 +50,9 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# Imported supplier media must survive ephemeral production filesystems.
+if CLOUDINARY_URL:  # noqa: F405
+    STORAGES["default"] = {
+        "BACKEND": "apps.importer.storage.CloudinaryStorage",
+    }

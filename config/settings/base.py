@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "apps.wishlist",
     "apps.dashboard",
     "apps.home",
+    "apps.importer",
 ]
 
 MIDDLEWARE = [
@@ -190,3 +191,61 @@ if ".vercel.app" not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(".vercel.app")
 if "https://*.vercel.app" not in CSRF_TRUSTED_ORIGINS:
     CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
+
+# ---------------------------------------------------------------------------
+# Telegram jewellery importer
+# ---------------------------------------------------------------------------
+# Everything here is optional at boot so the storefront keeps working when the
+# importer has not been configured yet.
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="").strip().strip("\"'").strip()
+TELEGRAM_OWNER_USER_IDS = env.list("TELEGRAM_OWNER_USER_IDS", default=[])
+TELEGRAM_OWNER_CHAT_ID = env("TELEGRAM_OWNER_CHAT_ID", default="").strip()
+TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET", default="").strip()
+TELEGRAM_API_BASE = env("TELEGRAM_API_BASE", default="https://api.telegram.org").strip()
+TELEGRAM_MODE = env("TELEGRAM_MODE", default="polling")
+
+# AI vision / OCR provider (Google Gemini Flash via REST).
+GEMINI_API_KEY = env("GEMINI_API_KEY", default="").strip().strip("\"'").strip()
+GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-3.5-flash")
+# Cheaper model used first for text-only captions (no images to read).
+GEMINI_TEXT_MODEL = env("GEMINI_TEXT_MODEL", default="gemini-3.5-flash-lite")
+# When the configured model answers 404 the extractor retries these in order.
+GEMINI_MODEL_FALLBACKS = env(
+    "GEMINI_MODEL_FALLBACKS",
+    default="gemini-flash-latest,gemini-3.5-flash-lite",
+)
+GEMINI_API_BASE = env(
+    "GEMINI_API_BASE",
+    default="https://generativelanguage.googleapis.com/v1beta",
+)
+
+# Optional visual-search integration (Google Cloud Vision).
+GOOGLE_VISION_API_KEY = env("GOOGLE_VISION_API_KEY", default="")
+
+# Cloudinary is only enabled when a URL is supplied. Local development keeps
+# using the filesystem so the importer works offline.
+CLOUDINARY_URL = env("CLOUDINARY_URL", default="")
+
+# Importer behaviour.
+SITE_BASE_URL = env("SITE_BASE_URL", default="http://127.0.0.1:8000")
+IMPORT_PROFIT_MARGIN = env("IMPORT_PROFIT_MARGIN", default="20")
+IMPORT_DEFAULT_STOCK = env.int("IMPORT_DEFAULT_STOCK", default=10)
+IMPORT_MAX_MEDIA_MB = env.int("IMPORT_MAX_MEDIA_MB", default=20)
+IMPORT_PRICE_CONFIDENCE = env.float("IMPORT_PRICE_CONFIDENCE", default=0.6)
+IMPORT_ALBUM_SETTLE_SECONDS = env.int("IMPORT_ALBUM_SETTLE_SECONDS", default=3)
+IMPORT_TEXT_SETTLE_SECONDS = env.int("IMPORT_TEXT_SETTLE_SECONDS", default=25)
+IMPORT_TEXT_MERGE_MINUTES = env.int("IMPORT_TEXT_MERGE_MINUTES", default=15)
+IMPORT_AI_MAX_IMAGES = env.int("IMPORT_AI_MAX_IMAGES", default=10)
+IMPORT_LENS_ALLOW_PUBLIC_UPLOAD = env.bool(
+    "IMPORT_LENS_ALLOW_PUBLIC_UPLOAD", default=True
+)
+IMPORT_LENS_PUBLIC_HOST = env("IMPORT_LENS_PUBLIC_HOST", default="catbox")
+IMPORT_AI_TIMEOUT = env.int("IMPORT_AI_TIMEOUT", default=120)
+IMPORT_AI_SKIP_TEXT = env.bool("IMPORT_AI_SKIP_TEXT", default=True)
+IMPORT_AI_CACHE_SECONDS = env.int("IMPORT_AI_CACHE_SECONDS", default=86400)
+IMPORT_WEBHOOK_SYNC = env.bool("IMPORT_WEBHOOK_SYNC", default=True)
+
+if CLOUDINARY_URL:
+    STORAGES["default"] = {
+        "BACKEND": "apps.importer.storage.CloudinaryStorage",
+    }

@@ -5,6 +5,8 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from apps.importer import views as importer_views
+
 # Branded error pages (see apps/core/views.py)
 handler404 = "apps.core.views.handler404"
 handler500 = "apps.core.views.handler500"
@@ -21,7 +23,13 @@ urlpatterns = [
     path("payments/", include("apps.payments.urls")),
     path("reviews/", include("apps.reviews.urls")),
     path("wishlist/", include("apps.wishlist.urls")),
+    path("dashboard/imports/", include("apps.importer.urls")),
     path("dashboard/", include("apps.dashboard.urls")),
+    path(
+        "telegram/webhook/<str:secret>/",
+        importer_views.telegram_webhook,
+        name="telegram_webhook",
+    ),
     path(
         "favicon.ico",
         RedirectView.as_view(url="/static/img/favicon.svg", permanent=True),

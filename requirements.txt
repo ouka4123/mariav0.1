@@ -12,3 +12,6 @@ psycopg[binary]>=3.1
 # Production WSGI server (Unix deployments only)
 gunicorn>=22.0
 requests>=2.31
+
+# Telegram importer - persistent media storage
+cloudinary>=1.41

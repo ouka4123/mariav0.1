@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Telegram Imports — Maira Bijouterie{% endblock %}
+{% block main_classes %}container-fluid my-4 px-3 px-lg-5{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/importer.css' %}">{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="qm-eyebrow">Staff workspace</span>
+        <h1 class="qm-page-title mb-1">Telegram Product Imports</h1>
+        <p class="text-muted mb-0 small">
+            Every forwarded supplier post becomes a reviewable draft. Supplier prices stay private.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'importer:settings' %}" class="btn btn-outline-dark rounded-pill px-3">Settings</a>
+        <a href="{% url 'dashboard:quick_product' %}" class="btn btn-dark rounded-pill px-3">Manual add</a>
+    </div>
+</div>
+
+<div class="qi-status-strip mb-4">
+    <a href="{% url 'importer:list' %}" class="qi-stat {% if not filters.status %}active{% endif %}">
+        <span class="qi-stat-value">{{ total }}</span><span class="qi-stat-label">To review</span>
+    </a>
+    {% for chip in status_chips %}
+        <a href="?status={{ chip.value }}" class="qi-stat {% if chip.active %}active{% endif %}">
+            <span class="qi-stat-value">{{ chip.count }}</span>
+            <span class="qi-stat-label">{{ chip.label }}</span>
+        </a>
+    {% endfor %}
+</div>
+
+<form method="get" class="qi-filter-card mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-lg-3">
+            <label class="form-label small text-muted mb-1">Search</label>
+            <input type="search" name="q" value="{{ filters.q }}" class="form-control qm-input" placeholder="Name, caption, channel...">
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+            <label class="form-label small text-muted mb-1">Status</label>
+            <select name="status" class="form-select qm-input">
+                <option value="">Any status</option>
+                {% for value, label in statuses %}
+                    <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+                <option value="rejected" {% if filters.status == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+            <label class="form-label small text-muted mb-1">Category</label>
+            <select name="category" class="form-select qm-input">
+                <option value="">Any category</option>
+                {% for category in categories %}
+                    <option value="{{ category.slug }}" {% if filters.category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+            <label class="form-label small text-muted mb-1">Material</label>
+            <select name="material" class="form-select qm-input">
+                <option value="">Any material</option>
+                {% for material in materials %}
+                    <option value="{{ material.slug }}" {% if filters.material == material.slug %}selected{% endif %}>{{ material.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+            <label class="form-label small text-muted mb-1">Finish</label>
+            <select name="finish" class="form-select qm-input">
+                <option value="">Any finish</option>
+                {% for finish in finishes %}
+                    <option value="{{ finish.slug }}" {% if filters.finish == finish.slug %}selected{% endif %}>{{ finish.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <label class="form-label small text-muted mb-1">Supplier</label>
+            <select name="supplier" class="form-select qm-input">
+                <option value="">Any supplier</option>
+                {% for channel in channels %}
+                    <option value="{{ channel.pk }}" {% if filters.supplier == channel.pk|stringformat:'s' %}selected{% endif %}>{{ channel.handle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+            <label class="form-label small text-muted mb-1">From</label>
+            <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control qm-input">
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+            <label class="form-label small text-muted mb-1">To</label>
+            <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control qm-input">
+        </div>
+        <div class="col-12 col-md-2 col-lg-2">
+            <div class="form-check mt-3">
+                <input class="form-check-input" type="checkbox" name="missing_price" value="1" id="missingPrice" {% if filters.missing_price %}checked{% endif %}>
+                <label class="form-check-label small" for="missingPrice">Missing price</label>
+            </div>
+        </div>
+        <div class="col-12 col-lg-2 d-flex gap-2">
+            <button class="btn btn-dark w-100 rounded-pill" type="submit">Filter</button>
+            <a href="{% url 'importer:list' %}" class="btn btn-outline-secondary rounded-pill">Clear</a>
+        </div>
+    </div>
+</form>
+
+<div class="qi-grid">
+    {% for draft in drafts %}
+        <article class="qi-card">
+            <div class="qi-card-media">
+                {% if draft.main_image_url %}
+                    <img src="{{ draft.main_image_url }}" alt="{{ draft.display_name }}" loading="lazy">
+                {% else %}
+                    <div class="qi-placeholder">No photo</div>
+                {% endif %}
+                <span class="qi-status qi-status-{{ draft.status }}{% if draft.is_rejected %} qi-status-rejected{% endif %}">
+                    {% if draft.is_rejected %}Rejected{% else %}{{ draft.get_status_display }}{% endif %}
+                </span>
+                {% if draft.duplicate_count %}
+                    <span class="qi-dup" title="Potential duplicate">⚠ {{ draft.duplicate_count }}</span>
+                {% endif %}
+            </div>
+            <div class="qi-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <h2 class="qi-card-title">{{ draft.display_name }}</h2>
+                        <div class="qi-card-sub">{{ draft.category.name|default:"No category" }}{% if draft.product_type %} · {{ draft.get_product_type_display }}{% endif %}</div>
+                    </div>
+                    <span class="qi-import-id">#{{ draft.pk }}</span>
+                </div>
+
+                <div class="qi-attributes">
+                    <span class="qi-chip">Material: {{ draft.material.name|default:"—" }}</span>
+                    <span class="qi-chip">Finish: {{ draft.finish.name|default:"—" }}</span>
+                    <span class="qi-chip">Colour: {{ draft.color.name|default:"—" }}</span>
+                </div>
+
+                <div class="qi-prices">
+                    <div>
+                        <span class="qi-price-label">Supplier</span>
+                        <strong>{% if draft.supplier_price %}{{ draft.supplier_price|floatformat:2 }} {{ currency }}{% else %}—{% endif %}</strong>
+                        {% if draft.needs_price_confirmation %}<span class="qi-warn">needs confirmation</span>{% endif %}
+                    </div>
+                    <div class="text-end">
+                        <span class="qi-price-label">Selling</span>
+                        <strong class="qi-selling">{% if draft.selling_price %}{{ draft.selling_price|floatformat:2 }} {{ currency }}{% else %}—{% endif %}</strong>
+                    </div>
+                </div>
+
+                <div class="qi-counts">
+                    <span><strong>{{ draft.variation_count }}</strong> variation{{ draft.variation_count|pluralize }}</span>
+                    <span><strong>{{ draft.piece_count }}</strong> piece{{ draft.piece_count|pluralize }}</span>
+                </div>
+
+                <div class="qi-source">
+                    <span class="text-truncate">{{ draft.source_chat_title|default:draft.source_chat_username|default:"Source unavailable" }}</span>
+                    {% if draft.source_url %}
+                        <a href="{{ draft.source_url }}" target="_blank" rel="noopener" class="qi-source-link" title="Open original Telegram post ({{ draft.source_url_kind }})">
+                            Original post ↗
+                        </a>
+                    {% else %}
+                        <span class="qi-source-missing" title="Telegram did not provide a usable source link">No source link</span>
+                    {% endif %}
+                </div>
+
+                <div class="qi-card-actions">
+                    <a href="{% url 'importer:detail' draft.pk %}" class="btn btn-sm btn-dark rounded-pill px-3">Edit</a>
+                    {% if not draft.is_rejected and draft.status != 'published' %}
+                        <form method="post" action="{% url 'importer:detail' draft.pk %}">
+                            {% csrf_token %}<input type="hidden" name="action" value="publish">
+                            <button class="btn btn-sm btn-success rounded-pill px-3" type="submit" title="Publishing approves the draft automatically">Publish</button>
+                        </form>
+                        {% if draft.status != 'ready_to_publish' %}
+                            <form method="post" action="{% url 'importer:detail' draft.pk %}">
+                                {% csrf_token %}<input type="hidden" name="action" value="approve">
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button class="btn btn-sm btn-outline-dark rounded-pill px-3" type="submit">Approve</button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="{% url 'importer:detail' draft.pk %}">
+                            {% csrf_token %}<input type="hidden" name="action" value="reject">
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn btn-sm btn-outline-danger rounded-pill px-3" type="submit">Reject</button>
+                        </form>
+                    {% endif %}
+                    {% if draft.status != 'published' %}
+                        <form method="post" action="{% url 'importer:detail' draft.pk %}"
+                              onsubmit="return confirm('Delete draft #{{ draft.pk }}? This cannot be undone.');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" type="submit" title="Delete this draft permanently">Delete</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="qi-empty">
+            <h2 class="h5 mb-2">No drafts match these filters.</h2>
+            <p class="text-muted mb-0">Forward a supplier post to your private bot, or clear the filters.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="mt-4" aria-label="Import pages">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
