@@ -20,8 +20,7 @@ Gold-plated, stainless steel and sterling silver pieces, sold through a phone-fi
 ## Demo
 
 <p align="center">
-  <img width="100%" alt="Maira Bijouterie application screenshot" src="<img width="1919" height="1079" alt="Screenshot 2026-12-14 111117" src="https://github.com/user-attachments/assets/a24571b7-a7d1-43bf-be47-f2f742199f91" />
-" />
+  <img width="100%" alt="Maira Bijouterie application screenshot" src=https://github.com/user-attachments/assets/a24571b7-a7d1-43bf-be47-f2f742199f91" />
 </p>
 
 To try it on your own machine with example products, follow the [Quick start](#quick-start).
