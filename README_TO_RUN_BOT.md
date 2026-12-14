@@ -53,6 +53,11 @@ The CMD window shows:
 
 Stop it with `Ctrl+C`.
 
+> The local poller removes any Telegram webhook when it starts (and again if one
+> is re-registered). Telegram does not allow `getUpdates` while a webhook is
+> active, so this is what stops the `Conflict: can't use getUpdates method while
+> webhook is active` error after a webhook was set on PythonAnywhere.
+
 ---
 
 ## 3. Forward posts in the correct order

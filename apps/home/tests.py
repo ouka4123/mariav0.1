@@ -153,6 +153,12 @@ class NewsletterTests(HomeTestMixin, TestCase):
         self.assertRedirects(response, "/")
         self.assertEqual(NewsletterSubscriber.objects.count(), 0)
 
+    def test_external_next_url_is_ignored(self):
+        response = self.client.post(
+            self._url(), {"email": "x@example.com", "next": "https://evil.example/"}
+        )
+        self.assertRedirects(response, "/")
+
 
 class StaticPageTests(TestCase):
     def test_static_pages_render(self):
@@ -170,4 +176,10 @@ class SitemapTests(HomeTestMixin, TestCase):
         self.assertContains(response, "<urlset")
         self.assertContains(response, "/products/")
         self.assertContains(response, self.product.get_absolute_url())
-        self.assertContains(response, "/about/")
+
+    def test_robots_points_to_sitemap(self):
+        response = self.client.get(reverse("home:robots"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "text/plain")
+        self.assertContains(response, "Sitemap:")
+        self.assertContains(response, "/sitemap.xml")

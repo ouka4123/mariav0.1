@@ -14,7 +14,7 @@ from django.utils import timezone
 import requests
 
 from ..models import MediaAsset
-from .lens import absolute_media_url, is_public_url
+from .lens import is_public_url
 
 logger = logging.getLogger(__name__)
 
@@ -32,9 +32,17 @@ def _already_public(asset):
 
 
 def _public_file_url(asset):
-    """A CDN URL when the storage backend already exposes a public file."""
-    url = absolute_media_url(asset)
-    return url if is_public_url(url) else ""
+    """A CDN URL when the storage backend already exposes a public file.
+
+    ``absolute_media_url`` falls back to ``SITE_BASE_URL`` for local
+    filesystem storage. That URL may look public but the file is not uploaded
+    anywhere, so only use URLs the storage backend itself returns as absolute
+    (Cloudinary/S3). Local media still goes through the public upload copy.
+    """
+    url = asset.url or ""
+    if url.startswith(("http://", "https://")) and is_public_url(url):
+        return url
+    return ""
 
 
 def upload_to_catbox(asset):

@@ -181,10 +181,6 @@ BANK_TRANSFER_DETAILS = (
     "RIB: 000 780 0000000000000000 00\n"
     "Bank transfer orders are confirmed once payment is received."
 )
-SECRET_KEY = env("SECRET_KEY")
-DEBUG = env("DEBUG")
-ALLOWED_HOSTS = env("ALLOWED_HOSTS")
-CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 
 # Automatically allow Vercel deployment and preview URLs
 if ".vercel.app" not in ALLOWED_HOSTS:

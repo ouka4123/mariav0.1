@@ -238,8 +238,8 @@
         display: grid;
         grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
         position: relative;
-        min-height: 575px;
-        max-width: 1624px;
+        min-height: 621px;
+        max-width: 1989px;
         margin-inline: auto;
         margin-bottom: 30px;
         border-radius: 22px;
@@ -402,7 +402,7 @@
     }
 
     .qm-home-page .qm-section-label {
-        font-size: 20.5px;
+        font-size: 22.14px;
     }
 
     .qm-home-page .qm-product-title {
@@ -619,7 +619,10 @@
 
     .qm-footer-desktop {
         display: block;
-        margin-top: 56px;
+        /* Keep the same breathing room above the footer, but let it be part
+           of the footer surface so no page background shows in the gap. */
+        margin-top: 0;
+        padding-top: 56px;
         border-top: 1px solid rgba(212, 175, 55, 0.22);
         background: #faf7f0;
     }
@@ -687,7 +690,9 @@
 
     .qm-fd-bottom {
         border-top: 1px solid rgba(212, 175, 55, 0.18);
-        padding: 18px 40px;
+        /* Keep the breathing room under the copyright line, but make it part
+           of the footer canvas so no page background shows through. */
+        padding: 22px 40px 64px;
         text-align: center;
         font-size: 0.72rem;
         letter-spacing: 0.06em;
@@ -697,6 +702,7 @@
     /* Contact page: the showcase sits flush against the footer grid. */
     main.qm-contact-page ~ .qm-footer-desktop {
         margin-top: 0;
+        padding-top: 0;
         border-top: 0;
     }
 

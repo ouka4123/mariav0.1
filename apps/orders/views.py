@@ -57,7 +57,7 @@ def checkout(request):
     items = get_cart_items(cart)
     if not items:
         messages.error(request, translate("Your cart is empty — add a product first."))
-        return redirect("products:list")
+        return redirect("cart:index")
 
     totals = cart_totals(cart, items)
 
@@ -72,18 +72,19 @@ def checkout(request):
                 )
             except ValueError as exc:
                 messages.error(request, str(exc))
-                return redirect("products:list")
+                return redirect("cart:index")
             _remember_guest_order(request, order)
             messages.success(request, translate("Command confirmed! Thank you."))
-            whatsapp_url = order.whatsapp_link()
-            if whatsapp_url:
-                return redirect(whatsapp_url)
+            # Show the branded confirmation page first. WhatsApp is an
+            # optional button there — redirecting off-site lost the order
+            # number and the confirmation screen entirely.
             return redirect(order.get_absolute_url())
     else:
         form = CheckoutForm(initial=_initial_from_profile(request.user))
 
     context = {
         "form": form,
+        "cart": cart,
         "items": items,
         "cart_count": cart_count(cart),
         **totals,
@@ -105,7 +106,12 @@ def quick_buy(request, product_id):
 
     variant = resolve_variant(product, color_id=color_id, size_id=size_id)
     if product.variant_count() and not variant:
-        variant = product.variants.filter(is_active=True, stock__gt=0).first()
+        # Never silently fall back to an arbitrary variant: the customer
+        # would receive the wrong colour/size at a price they did not see.
+        messages.error(
+            request, translate("Please choose a colour and size for this product.")
+        )
+        return redirect(product.get_absolute_url())
 
     unit_price = variant.price if variant else product.current_price
     subtotal = (unit_price or Decimal("0")) * quantity
@@ -128,9 +134,6 @@ def quick_buy(request, product_id):
                 return redirect(product.get_absolute_url())
             _remember_guest_order(request, order)
             messages.success(request, translate("Fast command placed! Thank you."))
-            whatsapp_url = order.whatsapp_link()
-            if whatsapp_url:
-                return redirect(whatsapp_url)
             return redirect(order.get_absolute_url())
     else:
         form = CheckoutForm(initial=_initial_from_profile(request.user))
@@ -159,6 +162,7 @@ def confirmation(request, pk):
 
     context = {
         "order": order,
+        "whatsapp_url": order.whatsapp_link(),
         "BANK_TRANSFER_DETAILS": settings.BANK_TRANSFER_DETAILS,
     }
     return render(request, "orders/order_confirmation.html", context)

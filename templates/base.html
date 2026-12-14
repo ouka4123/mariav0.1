@@ -14,7 +14,7 @@
         <meta property="og:description" content="Fast-command Moroccan affordable-luxury jewelry.">
         <meta property="og:type" content="website">
     {% endblock %}
-    <link rel="canonical" href="{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}">
+    <link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -39,12 +39,12 @@
 
         {# Sticky Quick-Cart Bar above bottom nav (auto-shown when cart has items) #}
         <div id="qm-sticky-cart" class="qm-sticky-cart {% if not cart_item_count %}d-none{% endif %}">
-            <a href="{% url 'orders:checkout' %}" class="qm-sticky-cart-inner text-decoration-none">
+            <a href="{% url 'cart:index' %}" class="qm-sticky-cart-inner text-decoration-none">
                 <div class="d-flex align-items-center gap-2">
                     <span class="qm-sticky-cart-count" id="qm-sticky-cart-count">{{ cart_item_count|default:0 }}</span>
                     <span class="small fw-semibold">{{ 'Ready for Fast Command'|tr }}</span>
                 </div>
-                <span class="qm-sticky-cart-cta">{{ 'Order Now →'|tr }}</span>
+                <span class="qm-sticky-cart-cta">{{ 'View cart →'|tr }}</span>
             </a>
         </div>
 

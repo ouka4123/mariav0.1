@@ -159,7 +159,7 @@
                         </a>
 
                         <p class="text-muted text-center mt-3 mb-0" style="font-size: 0.68rem; letter-spacing: 0.06em;">
-                            🔒 {{ 'Cash on Delivery'|tr }} · {{ 'Bank Transfer'|tr }}
+                            🔒 {{ 'Cash on Delivery'|tr }} · {{ 'Pay when you receive your order'|tr }}
                         </p>
 
                     </div>
@@ -175,8 +175,7 @@
             </div>
             <h2 class="section-title mb-2" style="font-size: 1.8rem;">{{ 'Your cart is empty'|tr }}</h2>
             <p class="text-muted mb-4">{{ 'Discover our curated jewellery collections.'|tr }}</p>
-            <a href="{% url 'products:list' %}" class="btn btn-dark px-5 py-2 text-uppercase"
-               class="btn-pill">
+            <a href="{% url 'products:list' %}" class="btn btn-dark px-5 py-2 text-uppercase btn-pill">
                 {{ 'Start Shopping'|tr }}
             </a>
         </div>

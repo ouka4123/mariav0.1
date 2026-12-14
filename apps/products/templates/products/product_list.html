@@ -104,14 +104,14 @@
         <nav aria-label="Catalog pagination" class="d-flex justify-content-center gap-2 mb-4">
             {% if page_obj.has_previous %}
                 <a class="btn btn-sm btn-outline-dark rounded-pill px-3"
-                   href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if active_filters.category %}&category={{ active_filters.category }}{% endif %}{% if active_filters.sort %}&sort={{ active_filters.sort }}{% endif %}">
+                   href="?page={{ page_obj.previous_page_number }}{% if qs %}&{{ qs }}{% endif %}">
                     ← {{ 'Previous'|tr }}
                 </a>
             {% endif %}
             <span class="btn btn-sm btn-light rounded-pill px-3 disabled">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
                 <a class="btn btn-sm btn-outline-dark rounded-pill px-3"
-                   href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if active_filters.category %}&category={{ active_filters.category }}{% endif %}{% if active_filters.sort %}&sort={{ active_filters.sort }}{% endif %}">
+                   href="?page={{ page_obj.next_page_number }}{% if qs %}&{{ qs }}{% endif %}">
                     {{ 'Next →'|tr }}
                 </a>
             {% endif %}

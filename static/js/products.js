@@ -37,8 +37,8 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
-        // Initialize state: always start hidden until clicked
-        setFiltersState(false, false);
+        // Initialize: remember the visitor's choice, default to open on desktop.
+        setFiltersState(savedState ? savedState === "open" : isDesktop, false);
 
         // Toggle button in toolbar
         if (toggleFiltersBtn) {

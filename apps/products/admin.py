@@ -1,5 +1,6 @@
 """Admin configuration for the products app."""
 from django.contrib import admin
+from django.db.models import Count
 
 from .models import (
     Brand,
@@ -21,7 +22,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
-            annotated_product_count=admin.models.Count("products")
+            annotated_product_count=Count("products")
         )
 
     @admin.display(description="Products", ordering="annotated_product_count")

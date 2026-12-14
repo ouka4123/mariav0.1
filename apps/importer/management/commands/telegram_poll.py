@@ -16,6 +16,7 @@ from apps.importer.services.ingest import ingest_update
 from apps.importer.services.jobs import run_due_jobs
 from apps.importer.services.telegram_client import (
     TelegramError,
+    delete_webhook,
     get_me,
     get_updates,
     is_configured,
@@ -111,6 +112,18 @@ class Command(BaseCommand):
                 )
             )
             return
+
+        # Telegram refuses getUpdates while a webhook is registered. The webhook
+        # is an optional production mode, so a local poller must remove it first.
+        try:
+            delete_webhook()
+        except TelegramError as exc:
+            self.stderr.write(
+                self.style.WARNING(
+                    f"Could not remove the Telegram webhook ({exc}); "
+                    "polling may fail."
+                )
+            )
         self.stdout.write(
             self.style.SUCCESS(
                 "Telegram poller started. Forward supplier posts to the bot. "
@@ -150,6 +163,21 @@ class Command(BaseCommand):
                         timeout=max(1, options["timeout"]),
                     )
                 except TelegramError as exc:
+                    # If the webhook came back (e.g. a deployment re-registered
+                    # it), clear it and retry instead of spinning on the error.
+                    if "webhook is active" in str(exc):
+                        try:
+                            delete_webhook()
+                            self.stdout.write(
+                                self.style.WARNING(
+                                    "Removed a Telegram webhook that was "
+                                    "blocking polling."
+                                )
+                            )
+                            time.sleep(0.5)
+                            continue
+                        except TelegramError:
+                            pass
                     self.stderr.write(self.style.ERROR(f"{exc}  (retrying in 3s)"))
                     time.sleep(3)
                     updates = []

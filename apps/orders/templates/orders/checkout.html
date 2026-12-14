@@ -71,6 +71,10 @@
             <span>{% if shipping %}{{ shipping|floatformat:2 }} MAD{% else %}<strong style="color: var(--maira-accent);">{{ 'Free'|tr }}</strong>{% endif %}</span>
         </div>
     </div>
+
+    <a href="{% url 'cart:index' %}" class="small text-decoration-none d-inline-block mt-2" style="color: var(--maira-accent);">
+        ← {{ 'Edit cart'|tr }}
+    </a>
 </div>
 </aside>
 
@@ -93,10 +97,10 @@
                 {{ form.full_name.errors }}
             </div>
             <div class="col-12">
-                <label for="{{ form.phone.id_for_label }}" class="qm-label">{{ 'Phone'|tr }} (WhatsApp) *</label>
+                <label for="{{ form.phone.id_for_label }}" class="qm-label">{{ 'Phone'|tr }} (WhatsApp) <span class="d-none d-lg-inline">*</span></label>
                 {{ form.phone }}
                 {{ form.phone.errors }}
-                <small class="d-block text-muted mt-1">{{ 'On mobile, you do not need to enter a number — it will auto-redirect to WhatsApp using your personal number.'|tr }}</small>
+                <small class="d-block text-muted mt-1">{{ 'We use this number only to confirm and deliver your order.'|tr }}</small>
             </div>
             <div class="col-12">
                 <label for="{{ form.city.id_for_label }}" class="qm-label">{{ 'City'|tr }} *</label>
@@ -136,7 +140,7 @@
                     {{ radio.tag }}
                     <div>
                         <div class="fw-semibold small">{{ radio.choice_label|tr }}</div>
-                        {% if 'cash' in radio.choice_label|lower %}
+                        {% if radio.data.value == 'cod' %}
                             <div class="text-muted" style="font-size: 0.75rem;">{{ 'Pay in cash when delivered.'|tr }}</div>
                         {% else %}
                             <div class="text-muted" style="font-size: 0.75rem;">{{ 'RIB shown after confirmation.'|tr }}</div>

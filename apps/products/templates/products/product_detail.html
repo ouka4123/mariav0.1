@@ -91,9 +91,9 @@
 
         <div class="d-grid gap-2">
             {% if product.in_stock %}
-                <a href="{% url 'orders:quick_buy' product.id %}" class="btn btn-dark qm-cta-btn d-flex align-items-center justify-content-center">
+                <button type="submit" formaction="{% url 'orders:quick_buy' product.id %}" class="btn btn-dark qm-cta-btn d-flex align-items-center justify-content-center">
                     ⚡ {{ 'Fast Command'|tr }} — {{ product.current_price|floatformat:0 }} MAD
-                </a>
+                </button>
             {% endif %}
             <button type="submit" class="btn btn-outline-dark qm-cta-btn" {% if not product.in_stock %}disabled{% endif %}>
                 {% if product.in_stock %}+ {{ 'Add to Cart'|tr }}{% else %}{{ 'Out of stock'|tr }}{% endif %}

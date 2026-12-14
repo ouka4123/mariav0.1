@@ -432,10 +432,15 @@ html[dir="ltr"] .qm-page-title {
 /* ---------- Footers ---------- */
 .qm-footer,
 .qm-footer-desktop {
-    background: var(--qm-header-bg);
+    /* Solid cream so the extra footer height matches the rest of the bar. */
+    background: #faf7f0;
     backdrop-filter: blur(14px);
     border-top: 1px solid var(--qm-border);
     color: var(--qm-ink-muted);
+}
+
+.qm-footer {
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px)) !important;
 }
 [data-theme="emerald-gold"] .qm-footer,
 [data-theme="emerald-gold"] .qm-footer-desktop,
@@ -953,10 +958,14 @@ p {
 @media (min-width: 992px) {
     .qm-hero {
         grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-        height: 575px;
-        min-height: 575px;
-        max-width: 1624px;
-        margin-inline: auto;
+        height: 621px;
+        min-height: 621px;
+        /* Let the hero outgrow the page container so it can reach 1989px
+           on wide screens while staying centred. */
+        width: min(1989px, calc(100vw - 24px));
+        max-width: none;
+        margin-left: calc((100% - min(1989px, calc(100vw - 24px))) / 2);
+        margin-right: calc((100% - min(1989px, calc(100vw - 24px))) / 2);
         margin-bottom: 22px;
     }
     .qm-hero-inner {
@@ -967,7 +976,7 @@ p {
     .qm-hero-media {
         order: 2;
         height: 100%;
-        min-height: 575px;
+        min-height: 621px;
     }
     .qm-hero-float-card {
         left: 16px;
@@ -1028,11 +1037,138 @@ p {
 
 @media (min-width: 992px) {
     .qm-home-page .qm-hero-title {
-        font-size: 45px;
+        font-size: 48.6px;
     }
 
     .qm-home-page .qm-hero-text {
-        font-size: 21.5px;
+        font-size: 23.22px;
     }
 }
+
+/* ==========================================================================
+   Light-beam CTA (green) — order confirmation WhatsApp button.
+   CSS-only adaptation of the React LightBeamButton: a rotating conic-gradient
+   border with an inner glow. Works in all modern browsers; the beam simply
+   stays still when @property is unsupported or motion is reduced.
+   ========================================================================== */
+@property --qm-beam-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes qm-beam-spin {
+    to { --qm-beam-angle: 360deg; }
+}
+
+.qm-lightbeam-btn {
+    --qm-beam-a: #25D366;
+    --qm-beam-b: #B9F6D3;
+    --qm-beam-base: #06382A;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 60px;
+    padding: 1.05rem 1.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--qm-beam-base);
+    color: #FFFFFF !important;
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    overflow: hidden;
+    box-shadow:
+        0 0 24px -6px rgba(37, 211, 102, 0.55),
+        0 12px 28px rgba(3, 33, 24, 0.32);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qm-lightbeam-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 2.5px;
+    background: conic-gradient(
+        from var(--qm-beam-angle),
+        transparent 0%,
+        var(--qm-beam-a) 28%,
+        var(--qm-beam-b) 50%,
+        var(--qm-beam-a) 72%,
+        transparent 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: qm-beam-spin 2.6s linear infinite;
+    pointer-events: none;
+}
+
+.qm-lightbeam-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: radial-gradient(ellipse at 50% 0%, rgba(37, 211, 102, 0.32) 0%, transparent 62%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+
+.qm-lightbeam-btn:hover {
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+    box-shadow:
+        0 0 30px -4px rgba(37, 211, 102, 0.8),
+        0 14px 32px rgba(3, 33, 24, 0.4);
+}
+
+.qm-lightbeam-btn:hover::after {
+    opacity: 1;
+}
+
+.qm-lightbeam-btn:focus-visible {
+    outline: 3px solid rgba(37, 211, 102, 0.55);
+    outline-offset: 3px;
+}
+
+.qm-lightbeam-btn .qm-lightbeam-inner {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .qm-lightbeam-btn::before {
+        animation: none;
+    }
+}
+
+/* Order confirmation: thank-you note + roomier continue-shopping link. */
+.qm-order-thankyou {
+    margin: 0.9rem 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #57534e;
+}
+
+.qm-continue-shopping {
+    border-radius: 2rem;
+    padding: 0.85rem 2.6rem;
+    letter-spacing: 0.08em;
+    font-size: 0.95rem;
+}
+
 

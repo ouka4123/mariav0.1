@@ -1,6 +1,5 @@
 """Views for the products catalogue: list, detail and search."""
-from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.db.models import Q
+from django.db.models import Case, DecimalField, F, Q, When
 from django.shortcuts import render
 from django.views.generic import DetailView, ListView
 
@@ -49,8 +48,22 @@ class ProductListView(ListView):
     paginate_by = PAGE_SIZE
 
     def get_queryset(self):
-        queryset = Product.objects.filter(is_active=True).select_related(
-            "category", "brand", "material"
+        queryset = (
+            Product.objects.filter(is_active=True)
+            .select_related("category", "brand", "material")
+            .prefetch_related("variants")
+            .annotate(
+                # Price actually charged, so sale items filter/sort correctly.
+                effective_price=Case(
+                    When(
+                        discount_price__isnull=False,
+                        discount_price__lt=F("price"),
+                        then=F("discount_price"),
+                    ),
+                    default=F("price"),
+                    output_field=DecimalField(max_digits=10, decimal_places=2),
+                )
+            )
         )
 
         params = self.request.GET
@@ -93,13 +106,13 @@ class ProductListView(ListView):
         if size_slug:
             queryset = queryset.filter(variants__size__slug=size_slug).distinct()
 
-        # Price range filter.
+        # Price range filter (effective/sale price).
         min_price = params.get("min_price")
         if min_price:
-            queryset = queryset.filter(price__gte=min_price)
+            queryset = queryset.filter(effective_price__gte=min_price)
         max_price = params.get("max_price")
         if max_price:
-            queryset = queryset.filter(price__lte=max_price)
+            queryset = queryset.filter(effective_price__lte=max_price)
 
         # Attribute filters.
         if params.get("waterproof"):
@@ -109,16 +122,19 @@ class ProductListView(ListView):
         if params.get("gold_plated"):
             queryset = queryset.filter(gold_plated=True)
 
-        # Availability filter (in stock).
+        # Availability filter (in stock, including variant stock).
         if params.get("in_stock"):
-            queryset = queryset.filter(quantity__gt=0)
+            queryset = queryset.filter(
+                Q(variants__isnull=True, quantity__gt=0)
+                | Q(variants__is_active=True, variants__stock__gt=0)
+            ).distinct()
 
-        # Sorting.
+        # Sorting (by the price customers actually pay).
         sort = params.get("sort")
         if sort == "price_asc":
-            queryset = queryset.order_by("price")
+            queryset = queryset.order_by("effective_price")
         elif sort == "price_desc":
-            queryset = queryset.order_by("-price")
+            queryset = queryset.order_by("-effective_price")
         elif sort == "newest":
             queryset = queryset.order_by("-created_at")
         elif sort == "name":

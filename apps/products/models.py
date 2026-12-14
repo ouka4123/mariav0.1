@@ -274,14 +274,14 @@ class Product(TimeStampedModel):
     # --- Stock helpers ------------------------------------------------------
 
     def variant_count(self):
-        return self.variants.count()
+        # len() honours the prefetch cache, so product cards stay at 1 query.
+        return len(self.variants.all())
 
     def total_stock(self):
         """Sum variant stock if variants exist, otherwise product quantity."""
-        if self.variant_count():
-            return sum(
-                v.stock for v in self.variants.all() if v.is_active
-            )
+        variants = list(self.variants.all())
+        if variants:
+            return sum(v.stock for v in variants if v.is_active)
         return self.quantity
 
     def in_stock(self):

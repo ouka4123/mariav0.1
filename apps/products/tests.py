@@ -209,6 +209,24 @@ class ProductDetailViewTests(TestCase):
         self.assertContains(response, "variant-color")
         self.assertContains(response, "Colour")
 
+    def test_fast_command_posts_selected_variant_to_quick_buy(self):
+        product = Product.objects.create(
+            name="Fast Ring",
+            category=self.category,
+            brand=self.brand,
+            material=self.material,
+            price=250,
+            quantity=5,
+        )
+        ProductVariant.objects.create(
+            product=product, color=self.color, size=self.size, stock=3
+        )
+        response = self.client.get(product.get_absolute_url())
+        self.assertContains(
+            response,
+            f'formaction="{reverse("orders:quick_buy", args=[product.id])}"',
+        )
+
     def test_detail_tracks_recently_viewed(self):
         product = Product.objects.create(
             name="Viewed Ring",

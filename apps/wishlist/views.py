@@ -2,6 +2,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
 
 from apps.cart.services import add_item, get_or_create_cart
@@ -30,7 +31,14 @@ def add(request, product_id):
         messages.success(request, f"{product.name} {translate('added to your wishlist.')}")
     else:
         messages.info(request, f"{product.name} {translate('is already in your wishlist.')}")
-    return redirect(request.POST.get("next") or product.get_absolute_url())
+    next_url = request.POST.get("next") or ""
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(next_url)
+    return redirect(product.get_absolute_url())
 
 
 @login_required
@@ -55,7 +63,7 @@ def move_to_cart(request, item_id):
         messages.info(request, f"{translate('Please select your preferred colour/size for')} {product.name}.")
         return redirect(product.get_absolute_url())
 
-    if product.quantity <= 0:
+    if not product.in_stock():
         messages.error(request, f"{product.name} {translate('is currently out of stock.')}")
         return redirect("wishlist:index")
 

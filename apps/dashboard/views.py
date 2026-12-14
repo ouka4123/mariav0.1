@@ -94,7 +94,11 @@ def quick_product(request):
         form = QuickProductForm()
 
     query = request.GET.get("q", "").strip()
-    recent_products = Product.objects.select_related("category").order_by("-created_at")
+    recent_products = (
+        Product.objects.select_related("category")
+        .prefetch_related("variants")
+        .order_by("-created_at")
+    )
     if query:
         recent_products = recent_products.filter(
             Q(name__icontains=query) | Q(sku__icontains=query)
@@ -130,6 +134,16 @@ def quick_stock_update(request, pk):
             delta = int(request.POST.get("delta", 0))
         except ValueError:
             delta = 0
+        if product.variant_count():
+            # Variant products derive their stock from variant rows; editing
+            # product.quantity here would silently have no effect.
+            messages.warning(
+                request,
+                translate(
+                    "This product uses colour/size variants — update their stock in the admin."
+                ),
+            )
+            return redirect("dashboard:quick_product")
         product.quantity = max(product.quantity + delta, 0)
         product.save(update_fields=("quantity", "updated_at"))
         messages.success(
@@ -151,6 +165,6 @@ def quick_order_status(request, pk):
         messages.success(
             request,
             f"{order.order_number} {translate('marked')} "
-            f"{translate(order.get_status_display)}.",
+            f"{translate(order.get_status_display())}.",
         )
     return redirect("dashboard:admin")

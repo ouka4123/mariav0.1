@@ -166,7 +166,7 @@ def apply_coupon(cart, code):
                 f"Coupon '{code}' requires a minimum order of "
                 f"{coupon.min_order_amount:.2f} MAD."
             )
-            return False, translate("Coupon '{code}' is no longer valid.").format(code=code)
+        return False, translate("Coupon '{code}' is no longer valid.").format(code=code)
     cart.coupon = coupon
     cart.save(update_fields=("coupon", "updated_at"))
     return True, translate("Coupon '{code}' applied.").format(code=code)

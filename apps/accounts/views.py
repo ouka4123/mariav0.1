@@ -12,7 +12,7 @@ from django.contrib.auth.views import (
     PasswordResetConfirmView,
     PasswordResetCompleteView,
 )
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 
 from .forms import (
@@ -102,7 +102,8 @@ def register(request):
 @login_required
 def profile(request):
     """View and edit the current user's account and contact details."""
-    profile = get_object_or_404(Profile, user=request.user)
+    # Users created with createsuperuser / directly in admin have no Profile.
+    profile, _ = Profile.objects.get_or_create(user=request.user)
     form = ProfileForm(request.POST or None, instance=profile, user=request.user)
 
     if request.method == "POST" and form.is_valid():

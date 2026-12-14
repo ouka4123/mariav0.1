@@ -40,6 +40,10 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = True
+# An empty EMAIL_HOST makes password-reset and notification sends crash.
+# Fall back to the console backend until SMTP is configured.
+if not EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Static files served by whitenoise in production
 STORAGES = {

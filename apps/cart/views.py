@@ -10,14 +10,11 @@ from apps.products.models import Product
 from . import services
 
 
-def _redirect_back(request, fallback="cart:index"):
-    return redirect(request.POST.get("next") or fallback)
-
-
 @require_http_methods(["GET", "POST"])
 def index(request):
-    """Redirect cart page directly to checkout."""
-    return redirect("orders:checkout")
+    """Render the cart page with quantity controls, coupons and totals."""
+    cart = services.get_or_create_cart(request)
+    return render(request, "cart/cart_index.html", _cart_context(cart))
 
 
 @require_http_methods(["POST"])
@@ -70,7 +67,7 @@ def add(request):
                 "message": f"{product.name} added to your cart.",
             }
         )
-        messages.success(request, f"{product.name} {translate('added to your cart.')}")
+    messages.success(request, f"{product.name} {translate('added to your cart.')}")
     return redirect("cart:index")
 
 
@@ -146,14 +143,18 @@ def remove_coupon(request):
     return redirect("cart:index")
 
 
-def _render_cart_content(request, cart):
-    """Re-render the cart page body for an AJAX refresh of the totals."""
+def _cart_context(cart):
+    """Everything the cart template needs for one consistent snapshot."""
     items = services.get_cart_items(cart)
     totals = services.cart_totals(cart, items)
-    context = {
+    return {
         "cart": cart,
         "items": items,
         "cart_count": services.cart_count(cart),
         **totals,
     }
-    return render(request, "cart/cart_index.html", context)
+
+
+def _render_cart_content(request, cart):
+    """Re-render the cart page body for an AJAX refresh of the totals."""
+    return render(request, "cart/cart_index.html", _cart_context(cart))

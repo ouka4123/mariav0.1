@@ -29,6 +29,10 @@ class WhatsAppNumberTests(TestCase):
     def test_normalize_placeholder_is_unusable(self):
         self.assertEqual(normalize_whatsapp_number("212600000000"), "")
 
+    def test_normalize_local_moroccan_number(self):
+        self.assertEqual(normalize_whatsapp_number("0708054974"), "212708054974")
+        self.assertEqual(normalize_whatsapp_number("06 12 34 56 78"), "212612345678")
+
     def test_build_whatsapp_url_encodes_and_round_trips(self):
         message = "Or & Perle #1 + 'Z'? / fine"
         url = build_whatsapp_url("+212 6 12-34-56-78", message)

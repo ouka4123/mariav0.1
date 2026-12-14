@@ -143,7 +143,7 @@ def publish_draft(draft, *, user=None):
                 product=product,
                 color=variation.color or _variant_color(variation),
                 size=variation.size,
-                stock=variation.stock or settings_obj.default_stock,
+                stock=variation.stock if variation.stock is not None else settings_obj.default_stock,
                 price_override=variation.selling_price,
                 is_active=True,
             )

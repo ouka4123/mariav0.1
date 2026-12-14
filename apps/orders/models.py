@@ -2,18 +2,19 @@
 
 Orders snapshot the cart at checkout time — product name, SKU, variant label
 and unit price are copied onto OrderItem so the record stays accurate even
-if the catalogue changes later. Only Cash on Delivery and Bank Transfer are
-offered at launch (see spec Section 0).
+if the catalogue changes later. Cash on Delivery is the only payment method
+offered at checkout; the Bank Transfer choice remains in the model for legacy
+or manually-created orders.
 """
 from decimal import Decimal
-from urllib.parse import quote
 
 from django.conf import settings
-from django.db import models
+from django.db import IntegrityError, models, transaction
 from django.urls import reverse
 from django.utils.translation import get_language
 
 from apps.core.models import TimeStampedModel
+from apps.core.whatsapp import build_whatsapp_url
 from apps.products.models import Product, ProductVariant
 
 
@@ -80,9 +81,21 @@ class Order(TimeStampedModel):
         return f"Order {self.order_number}"
 
     def save(self, *args, **kwargs):
-        if not self.order_number:
+        if self.order_number:
+            return super().save(*args, **kwargs)
+        # Two orders placed at the same moment can compute the same sequence
+        # number. Retry on the unique constraint instead of returning a 500.
+        last_error = None
+        for _attempt in range(5):
             self.order_number = generate_order_number()
-        super().save(*args, **kwargs)
+            try:
+                with transaction.atomic():
+                    return super().save(*args, **kwargs)
+            except IntegrityError as exc:
+                last_error = exc
+                self.pk = None
+                self.order_number = ""
+        raise last_error
 
     def get_absolute_url(self):
         return reverse("orders:confirmation", kwargs={"pk": self.pk})
@@ -143,9 +156,9 @@ class Order(TimeStampedModel):
         return "\n".join(lines)
 
     def whatsapp_link(self, language=None):
-        return (
-            f"https://wa.me/{settings.WHATSAPP_NUMBER}"
-            f"?text={quote(self.whatsapp_text(language=language))}"
+        """Click-to-chat link for this order (empty when the number is unusable)."""
+        return build_whatsapp_url(
+            settings.WHATSAPP_NUMBER, self.whatsapp_text(language=language)
         )
 
 

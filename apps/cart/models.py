@@ -9,6 +9,7 @@ so prices always reflect the current product/variant/coupon state.
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -22,6 +23,7 @@ class Coupon(TimeStampedModel):
     code = models.CharField(max_length=20, unique=True)
     discount_percentage = models.PositiveIntegerField(
         default=0,
+        validators=[MaxValueValidator(100)],
         help_text="Percentage discount off the subtotal (0-100).",
     )
     is_active = models.BooleanField(default=True)

@@ -13,17 +13,21 @@ _NUMBER_MAX_DIGITS = 15
 
 
 def normalize_whatsapp_number(value):
-    """Return the number as bare digits, or ``""`` when it is unusable.
+    """Return the number as bare international digits, or ``""`` when unusable.
 
     Digits only (``+``, spaces, dashes, parentheses and dots are dropped), a
     leading ``00`` is removed, and the result must be 8-15 digits long and not
-    the ``212600000000`` placeholder. Everything else renders nothing.
+    the ``212600000000`` placeholder. A local Moroccan number written with a
+    leading zero (``0708054974``) is converted to its international form
+    (``212708054974``) so ``wa.me`` links actually open a chat.
     """
     if not value:
         return ""
     digits = "".join(char for char in str(value) if char in "0123456789")
     if digits.startswith("00"):
         digits = digits[2:]
+    if len(digits) == 10 and digits.startswith("0"):
+        digits = "212" + digits[1:]
     if not digits or not (_NUMBER_MIN_DIGITS <= len(digits) <= _NUMBER_MAX_DIGITS):
         return ""
     if digits == WHATSAPP_PLACEHOLDER:

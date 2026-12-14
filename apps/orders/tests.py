@@ -156,6 +156,30 @@ class CheckoutViewTests(OrderTestMixin, TestCase):
         self.assertContains(response, "Shipping details")
         self.assertContains(response, self.product.name)
         self.assertContains(response, "200.00")
+        self.assertNotContains(response, "Bank Transfer")
+
+    def test_checkout_summary_shows_applied_coupon(self):
+        coupon = Coupon.objects.create(code="SAVE10", discount_percentage=10)
+        self._add(self.product, quantity=5)
+        cart = self._cart()
+        cart.coupon = coupon
+        cart.save()
+        response = self.client.get(reverse("orders:checkout"))
+        self.assertContains(response, "SAVE10")
+        self.assertContains(response, "50.00")
+
+    def test_quick_buy_variant_product_requires_selection(self):
+        from apps.products.models import Color, Size
+
+        color = Color.objects.create(name="Gold")
+        size = Size.objects.create(name="M")
+        product = self._make_product("Varied", price=50, quantity=0)
+        product.variants.create(color=color, size=size, stock=3)
+        response = self.client.get(
+            reverse("orders:quick_buy", args=[product.id])
+        )
+        self.assertRedirects(response, product.get_absolute_url())
+        self.assertFalse(Order.objects.exists())
 
     def test_checkout_prefills_from_profile(self):
         from apps.accounts.models import Profile
@@ -222,18 +246,23 @@ class CheckoutViewTests(OrderTestMixin, TestCase):
         self.assertRedirects(response, reverse("cart:index"))
         self.assertFalse(Order.objects.exists())
 
-    def test_bank_transfer_order_confirmation_shows_details(self):
+    def test_bank_transfer_is_not_offered(self):
         self._add(self.product, quantity=1)
-        self.client.post(
+        response = self.client.post(
             reverse("orders:checkout"),
             self._checkout_data(
                 payment_method=PaymentMethod.BANK_TRANSFER
             ),
         )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Order.objects.exists())
+
+    def test_confirmation_shows_order_number_and_whatsapp(self):
+        self._add(self.product, quantity=1)
+        self.client.post(reverse("orders:checkout"), self._checkout_data())
         order = Order.objects.get()
         response = self.client.get(order.get_absolute_url())
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Bank transfer details")
         self.assertContains(response, order.order_number)
         self.assertContains(response, "https://wa.me/")
 

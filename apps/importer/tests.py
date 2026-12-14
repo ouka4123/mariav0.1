@@ -1810,6 +1810,43 @@ class TelegramPollCommandTests(ImporterTestBase):
         with self.assertRaises(CommandError):
             call_command("telegram_poll", "--check")
 
+    @override_settings(TELEGRAM_BOT_TOKEN="123:abc")
+    @patch("apps.importer.management.commands.telegram_poll.run_due_jobs", return_value=[])
+    @patch("apps.importer.management.commands.telegram_poll.get_updates", return_value=[])
+    @patch("apps.importer.management.commands.telegram_poll.delete_webhook")
+    @patch("apps.importer.management.commands.telegram_poll.get_me")
+    def test_polling_removes_any_active_webhook_first(
+        self, get_me, delete_webhook, get_updates, run_due_jobs
+    ):
+        get_me.return_value = {"username": "maira_bot"}
+        out = StringIO()
+        call_command("telegram_poll", "--once", "--timeout", "1", stdout=out)
+        delete_webhook.assert_called_once()
+        get_updates.assert_called_once()
+
+    @override_settings(TELEGRAM_BOT_TOKEN="123:abc")
+    @patch("apps.importer.management.commands.telegram_poll.run_due_jobs", return_value=[])
+    @patch("apps.importer.management.commands.telegram_poll.get_updates")
+    @patch("apps.importer.management.commands.telegram_poll.delete_webhook")
+    @patch("apps.importer.management.commands.telegram_poll.get_me")
+    def test_webhook_conflict_clears_the_webhook_and_retries(
+        self, get_me, delete_webhook, get_updates, run_due_jobs
+    ):
+        from .services.telegram_client import TelegramError
+
+        get_me.return_value = {"username": "maira_bot"}
+        get_updates.side_effect = [
+            TelegramError(
+                "Telegram API getUpdates error: Conflict: can't use getUpdates "
+                "method while webhook is active"
+            ),
+            [],
+        ]
+        call_command("telegram_poll", "--once", "--timeout", "1")
+        # Once at startup, once when the conflict is detected.
+        self.assertEqual(delete_webhook.call_count, 2)
+        self.assertEqual(get_updates.call_count, 2)
+
 
 class TelegramClientTests(TestCase):
     @override_settings(TELEGRAM_BOT_TOKEN="123:abc")

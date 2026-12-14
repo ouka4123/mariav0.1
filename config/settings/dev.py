@@ -7,9 +7,12 @@ from .base import env  # noqa: F401
 
 DEBUG = True
 
-# Allow Django's test client ("testserver") during local development.
-if "testserver" not in ALLOWED_HOSTS:  # noqa: F405
-    ALLOWED_HOSTS.append("testserver")
+# Local development must always be reachable regardless of what ALLOWED_HOSTS
+# says in .env (which is normally set for the production domain). Without this,
+# opening http://127.0.0.1:8000 raises DisallowedHost.
+for _local_host in ("localhost", "127.0.0.1", "[::1]", "0.0.0.0", "testserver"):
+    if _local_host not in ALLOWED_HOSTS:  # noqa: F405
+        ALLOWED_HOSTS.append(_local_host)  # noqa: F405
 
 # Allow Django to serve static/media directly during development.
 STATIC_URL = "static/"

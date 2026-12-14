@@ -62,7 +62,7 @@ class CheckoutForm(forms.Form):
         ),
     )
     payment_method = forms.ChoiceField(
-        choices=PaymentMethod.choices,
+        choices=[(PaymentMethod.CASH_ON_DELIVERY.value, PaymentMethod.CASH_ON_DELIVERY.label)],
         initial=PaymentMethod.CASH_ON_DELIVERY,
         widget=forms.RadioSelect,
     )
@@ -91,6 +91,5 @@ class CheckoutForm(forms.Form):
         for name, label in labels.items():
             self.fields[name].label = translate(label)
         self.fields["payment_method"].choices = [
-            (value, translate(label))
-            for value, label in PaymentMethod.choices
+            (value, translate(label)) for value, label in self.fields["payment_method"].choices
         ]

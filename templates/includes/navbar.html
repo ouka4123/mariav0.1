@@ -24,7 +24,7 @@
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 <span>{% if user.is_authenticated %}Account{% else %}Sign in{% endif %}</span>
             </a>
-            <a href="{% url 'orders:checkout' %}">
+            <a href="{% url 'cart:index' %}">
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 <span>Cart</span><span class="qm-dh-badge {% if not cart_item_count %}d-none{% endif %}" id="qm-dh-cart-badge">{{ cart_item_count|default:0 }}</span>
             </a>
@@ -71,7 +71,7 @@
                 + Add
             </a>
         {% endif %}
-        <a href="{% url 'orders:checkout' %}" class="mobile-cart-icon position-relative" aria-label="Cart">
+        <a href="{% url 'cart:index' %}" class="mobile-cart-icon position-relative" aria-label="Cart">
             <svg width="21" height="21" fill="currentColor" viewBox="0 0 16 16"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
             <span class="mobile-badge {% if not cart_item_count %}d-none{% endif %}" id="qm-nav-cart-badge">{{ cart_item_count|default:0 }}</span>
         </a>
@@ -104,7 +104,7 @@
             <a href="{% url 'wishlist:index' %}" class="mobile-drawer-link">
                 Saved {% if wishlist_count %}<span class="mobile-badge ms-1">{{ wishlist_count }}</span>{% endif %}
             </a>
-            <a href="{% url 'orders:checkout' %}" class="mobile-drawer-link">{{ 'Cart'|tr }}</a>
+            <a href="{% url 'cart:index' %}" class="mobile-drawer-link">{{ 'Cart'|tr }}</a>
             {% if user.is_staff %}
                 <div class="mobile-drawer-divider"></div>
                 <p class="mobile-drawer-section-label">{{ 'Manager Tools'|tr }}</p>
@@ -152,7 +152,7 @@
             <span>{{ 'Saved'|tr }}</span>
         </a>
     {% endif %}
-    <a href="{% url 'orders:checkout' %}" class="mobile-bottom-btn position-relative {% if request.resolver_match.app_name == 'cart' %}active{% endif %}">
+    <a href="{% url 'cart:index' %}" class="mobile-bottom-btn position-relative {% if request.resolver_match.app_name == 'cart' or request.resolver_match.app_name == 'orders' %}active{% endif %}">
         <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
         <span class="mobile-badge mobile-badge-bottom {% if not cart_item_count %}d-none{% endif %}" id="qm-bottom-cart-badge">{{ cart_item_count|default:0 }}</span>
         <span>{{ 'Cart'|tr }}</span>

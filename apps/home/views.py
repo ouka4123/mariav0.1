@@ -6,9 +6,11 @@ real database. Testimonials, brand story, Instagram grid and benefits are
 curated static content in the template (Instagram grid uses product images, not a live API).
 """
 from django.contrib import messages
+from django.conf import settings
 from django.db.models import Avg, F, Q
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from xml.sax.saxutils import escape as xml_escape
 
@@ -98,8 +100,14 @@ def newsletter_subscribe(request):
             for error in errors:
                 messages.error(request, str(error))
 
-    next_url = request.POST.get("next") or "home:index"
-    return redirect(next_url)
+    next_url = request.POST.get("next") or ""
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(next_url)
+    return redirect("home:index")
 
 
 def about(request):
@@ -125,9 +133,11 @@ def terms(request):
 def sitemap_xml(request):
     """A lightweight XML sitemap without the sites framework.
 
-    Lists the static pages plus every active product and package so search
-    engines can crawl the catalogue.
+    Lists the static pages, categories, every active product and package so
+    search engines can crawl the catalogue. URLs are absolute and use the
+    configured SITE_BASE_URL instead of a hard-coded domain.
     """
+    base = (getattr(settings, "SITE_BASE_URL", "") or "").rstrip("/")
     static_pages = [
         ("", "1.0", "daily"),
         ("products/", "0.9", "daily"),
@@ -140,6 +150,8 @@ def sitemap_xml(request):
     for path, priority, freq in static_pages:
         urls.append((f"/{path}", priority, freq))
 
+    for category in Category.objects.all():
+        urls.append((category.get_absolute_url(), "0.7", "weekly"))
     for product in Product.objects.filter(is_active=True):
         urls.append((product.get_absolute_url(), "0.8", "weekly"))
     for package in Package.objects.filter(is_active=True):
@@ -151,10 +163,27 @@ def sitemap_xml(request):
     ]
     for loc, priority, freq in urls:
         lines.append("  <url>")
-        lines.append(f"    <loc>https://maira.ma{xml_escape(loc)}</loc>")
+        lines.append(f"    <loc>{xml_escape(base + loc)}</loc>")
         lines.append(f"    <priority>{priority}</priority>")
         lines.append(f"    <changefreq>{freq}</changefreq>")
         lines.append("  </url>")
     lines.append("</urlset>")
 
     return HttpResponse("\n".join(lines), content_type="application/xml")
+
+
+def robots_txt(request):
+    """Point crawlers at the sitemap and keep private areas out of the index."""
+    base = (getattr(settings, "SITE_BASE_URL", "") or "").rstrip("/")
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin/",
+        "Disallow: /accounts/",
+        "Disallow: /dashboard/",
+        "Disallow: /cart/",
+        "Disallow: /orders/",
+        "",
+        f"Sitemap: {base}/sitemap.xml",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain")

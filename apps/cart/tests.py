@@ -180,6 +180,10 @@ class CartViewTests(CartTestMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.product.name)
         self.assertContains(response, "200.00")
+        # The cart page must expose quantity/remove/coupon controls.
+        self.assertContains(response, reverse("cart:update"))
+        self.assertContains(response, reverse("cart:remove"))
+        self.assertContains(response, reverse("cart:apply_coupon"))
 
     def test_update_quantity(self):
         self._add_to_cart(self.product, quantity=2)
@@ -213,6 +217,29 @@ class CartViewTests(CartTestMixin, TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "cart-content")
+
+    def test_apply_expired_coupon_is_rejected(self):
+        Coupon.objects.create(
+            code="OLD",
+            discount_percentage=10,
+            valid_until=timezone.now() - timedelta(days=1),
+        )
+        self._add_to_cart(self.product, quantity=5)  # above min amount
+        response = self.client.post(
+            reverse("cart:apply_coupon"), {"code": "OLD"}
+        )
+        self.assertRedirects(response, reverse("cart:index"))
+        cart = self._cart()
+        self.assertIsNone(cart.coupon)
+
+    def test_apply_inactive_coupon_is_rejected(self):
+        Coupon.objects.create(
+            code="OFF", discount_percentage=10, is_active=False
+        )
+        self._add_to_cart(self.product, quantity=5)
+        self.client.post(reverse("cart:apply_coupon"), {"code": "OFF"})
+        cart = self._cart()
+        self.assertIsNone(cart.coupon)
 
     def test_apply_valid_coupon(self):
         Coupon.objects.create(code="SAVE10", discount_percentage=10)

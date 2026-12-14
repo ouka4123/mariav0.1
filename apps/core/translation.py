@@ -135,6 +135,7 @@ ARABIC_TRANSLATIONS = {
     "Your order has been placed successfully.": "تم تسجيل طلبك بنجاح.",
     "Confirm via WhatsApp": "تأكيد عبر واتساب",
     "Send order to WhatsApp": "إرسال الطلب إلى واتساب",
+    "Thank you for your trust! We'll confirm your order shortly.": "شكراً لثقتك! سنؤكد طلبك قريباً.",
     "is": "حالته",
     "to confirm delivery.": "لتأكيد التوصيل.",
     "Bank transfer details": "بيانات التحويل البنكي",
