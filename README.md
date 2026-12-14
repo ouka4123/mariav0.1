@@ -20,7 +20,8 @@ Gold-plated, stainless steel and sterling silver pieces, sold through a phone-fi
 ## Demo
 
 <p align="center">
-  <img width="100%" alt="Maira Bijouterie application screenshot" src="https://github.com/user-attachments/assets/2542d893-b272-4913-a02b-420471738dee" />
+  <img width="100%" alt="Maira Bijouterie application screenshot" src="<img width="1919" height="1079" alt="Screenshot 2026-12-14 111117" src="https://github.com/user-attachments/assets/a24571b7-a7d1-43bf-be47-f2f742199f91" />
+" />
 </p>
 
 To try it on your own machine with example products, follow the [Quick start](#quick-start).
@@ -118,6 +119,9 @@ Spaces, `+`, dashes and a leading `00` are cleaned up automatically. If the numb
 ## Telegram supplier bot
 
 Forward a supplier's Telegram post to [@maria_importbot](https://t.me/maria_importbot) and get a product draft to review. The bot reads photos and Arabic or French captions, then fills in price, variations, colour, material, finish and pieces. Drafts wait for your approval unless you turn on Auto-publish.
+  <img width="100%" alt="telegrambot screenshot" src="https://github.com/user-attachments/assets/2542d893-b272-4913-a02b-420471![Uploading Screenshot 2026-12-14 111117.png…]()
+738dee" />
+</p>
 
 ```mermaid
 flowchart LR
