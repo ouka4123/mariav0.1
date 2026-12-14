@@ -1,133 +1,128 @@
-# Maira Bijouterie — QuickMarket
+<div align="center">
 
-An online jewellery store for Maira Bijouterie, a Moroccan brand selling gold-plated, stainless steel and sterling silver pieces. Built with Django and a phone-first storefront, plus a dedicated desktop experience.
+# Maira Bijouterie
 
----
+**QuickMarket · an online jewellery store for a Moroccan brand**
 
-## What it does
+Gold-plated, stainless steel and sterling silver pieces, sold through a phone-first storefront<br>with its own desktop layout and a Telegram bot that turns supplier posts into product drafts.
 
-- **Two storefront layouts** — the QuickMarket mobile shell below 992px and a separate desktop presentation at 992px and above (`static/css/desktop.css`), including a desktop header/nav, wide grids, a catalog sidebar, a two-column product page, a two-column checkout and a wide staff dashboard.
-- **Home page** — editorial hero, search, category chips, curated gift packs, a full-width discounts carousel and the QuickMarket product grid.
-- **Discounts carousel** — full-bleed green silk band with a swipeable/arrow-controlled carousel of discounted products, discount percentages, current prices and muted old prices with a red strikethrough.
-- **Product catalogue** — browsing, search, category/material/price/availability filters, sorting, sale badges and related products. Categories include Bracelets, Earrings, Necklaces and Watches.
-- **Packages** — curated jewellery bundles with combined pricing, included-product lists and a curved coverflow carousel on the package listing.
-- **Cart & Wishlist** — session cart with quantity controls and coupon codes, plus a saved wishlist for registered users.
-- **Checkout** — Cash on Delivery and Bank Transfer, a mobile-first form, desktop two-column layout and WhatsApp order confirmation.
-- **Customer accounts** — email-based registration and login, order history, profile management and Google OAuth support.
-- **Reviews** — verified-purchase star ratings and text reviews per product.
-- **WhatsApp Quick Chat** — floating chat widget on every page, plus an **Ask on WhatsApp** button on product pages prefilled with the product name, current price and URL.
-- **Staff dashboard** — KPI overview, best sellers, low-stock alerts, order management and status updates.
-- **Quick Product Entry** — `/dashboard/quick-product/` for adding products in seconds, with 1-tap stock adjustments and active/hidden toggles.
-- **Telegram supplier importer** — forward supplier posts to **@maria_importbot**, get AI-assisted product drafts in `/dashboard/imports/`, review them and publish in one click.
-- **Form feedback** — required-field and form errors render in `#ce1010`; notice/info toasts use a soft yellow; errors use a soft red.
-- **SEO** — XML sitemap covering static pages, products and packages.
+![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![Django 5.1](https://img.shields.io/badge/Django-5.1-092E20?logo=django&logoColor=white)
+![Bootstrap 5.3](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
+![Telegram Bot API](https://img.shields.io/badge/Telegram-Bot%20API-26A5E4?logo=telegram&logoColor=white)
+
+[Demo](#demo) · [Features](#features) · [Quick start](#quick-start) · [Telegram bot](#telegram-supplier-bot) · [Deployment](#deployment) · [Roadmap](#roadmap)
+
+</div>
 
 ---
 
-## Storefront behaviour
+## Demo
 
-| Width | Layout |
+<p align="center">
+  <img width="100%" alt="Maira Bijouterie application screenshot" src="https://github.com/user-attachments/assets/2542d893-b272-4913-a02b-420471738dee" />
+</p>
+
+To try it on your own machine with example products, follow the [Quick start](#quick-start).
+
+## Features
+
+### Shopping
+
+| Feature | What you get |
 |---|---|
-| Below 992px | Mobile QuickMarket shell: top bar, search, chips, 2-column product grid, bottom navigation and sticky cart bar |
-| 992px and above | Desktop shell: full-bleed header/footer, desktop search, 4-column product grid, sticky filters, two-column product detail and checkout |
+| **Home page** | Editorial hero, search, category chips, gift packs, discounts carousel and product grid |
+| **Catalogue** | Bracelets, Earrings, Necklaces and Watches, with search, filters (category, material, price, availability), sorting, sale badges and related products |
+| **Discounts** | Full-width green silk band with a swipeable carousel showing the discount percentage, new price and struck-through old price |
+| **Gift packs** | Curated bundles with combined pricing, included products and a curved coverflow carousel |
+| **Cart & wishlist** | Session cart with quantity controls and coupon codes, plus a saved wishlist for registered users |
+| **Checkout** | Cash on Delivery or Bank Transfer, with WhatsApp order confirmation |
+| **Accounts** | Email sign-up and login, Google sign-in, order history and profile |
+| **Reviews** | Star ratings and written reviews from verified buyers |
+| **WhatsApp chat** | Floating widget on every page, and **Ask on WhatsApp** on product pages with the name, price and link filled in |
 
-All desktop-only rules live behind `@media (min-width: 992px)` in `static/css/desktop.css`. Home-page desktop content uses a responsive editorial inset that scales up to 144px per side, while the discounts band deliberately breaks out to the full viewport width.
+### Running the shop
 
----
+| Feature | What you get |
+|---|---|
+| **Staff dashboard** | Key figures, best sellers, low-stock alerts and order status updates |
+| **Quick product entry** | Add a product in seconds at `/dashboard/quick-product/`, adjust stock or hide items in one tap |
+| **Supplier importer** | Forward a supplier post to the bot, review the draft, publish in one click |
 
-## Roadmap
+The site also has an XML sitemap for pages, products and packages, and clear form errors and notifications.
 
-**Done**
+### Two layouts, one store
 
-- [x] **WhatsApp Quick Chat** — floating WhatsApp widget on every page plus a 1-tap **"Ask on WhatsApp"** enquiry button on product pages, prefilled with the product name, current price and absolute product URL (uses `WHATSAPP_NUMBER` from `.env` / `config/settings/base.py`; stays hidden until a real number is configured)
+| Screen width | Layout |
+|---|---|
+| Below 992px | Mobile shell: top bar, search, chips, 2-column grid, bottom navigation and sticky cart bar |
+| 992px and above | Desktop shell: full-width header and footer, 4-column grid, sticky filters, two-column product page and checkout |
 
-**To Do Soon**
+Desktop rules live in `static/css/desktop.css` behind `@media (min-width: 992px)`.
 
-- [ ] **Online payments** — the payment app is currently a COD/bank-transfer stub.
-- [ ] **Production database** — move from SQLite to PostgreSQL for live traffic.
-
----
-
-## Stack
+## Built with
 
 | Layer | Technology |
 |---|---|
 | Backend | Django 5.1 |
-| Database | SQLite (dev) → PostgreSQL (production) |
-| Frontend | Bootstrap 5.3 + vanilla JavaScript |
-| Forms | django-crispy-forms + crispy-bootstrap5 |
-| Static files | WhiteNoise |
-| Images | Pillow |
-| Telegram bot | Telegram Bot API — long polling (default) or webhook |
-| AI extraction | Google Gemini Flash (optional; offline Arabic/French parser first) |
-| Media storage | Cloudinary (optional; local filesystem in development) |
-| Auth | Custom email-based User model + Google OAuth |
-| Testing | Django test runner |
-| Deployment | Gunicorn + any Unix host |
+| Database | SQLite for development, PostgreSQL for production |
+| Frontend | Bootstrap 5.3 and vanilla JavaScript |
+| Forms | django-crispy-forms, crispy-bootstrap5 |
+| Auth | Custom email-based user model, Google OAuth |
+| Files & images | WhiteNoise, Pillow, Cloudinary (optional) |
+| Bot & AI | Telegram Bot API, Google Gemini Flash (optional) |
+| Deployment | Gunicorn on any Unix host |
 
----
+## Quick start
 
-## Getting started
-
-**Requirements:** Python 3.12+
+You need **Python 3.12 or newer**.
 
 ```bash
-# 1. Install dependencies
+# Install dependencies
 pip install -r requirements.txt
 
-# 2. Run migrations
+# Create your settings file, then edit it
+cp .env.example .env          # Windows: copy .env.example .env
+
+# Set up the database
 python manage.py migrate
 
-# 3. Load example catalogue data (optional but recommended for the demo)
+# Load example products (optional)
 python seed_demo_products.py
 
-# 4. Create an admin user
+# Create an admin account
 python manage.py createsuperuser
 
-# 5. Start the development server
+# Start the server
 python manage.py runserver
 ```
 
-Visit `http://127.0.0.1:8000` for the storefront and `http://127.0.0.1:8000/admin` for the admin panel.
+| Open | Address |
+|---|---|
+| Storefront | http://127.0.0.1:8000 |
+| Admin panel | http://127.0.0.1:8000/admin |
 
-The seed script is idempotent. It creates or updates 10 example products across Bracelets, Earrings, Necklaces and Watches (several with active discounts) and 3 gift packages, reusing images from `static/img/` and copying them into `media/`.
+The seed script adds 10 example products and 3 gift packs. It is safe to run more than once.
 
 ### WhatsApp number
 
-The floating chat widget and the product-page **Ask on WhatsApp** button are driven by one setting, `WHATSAPP_NUMBER`, read from `.env`:
+Set it in `.env`, in international format with digits only:
 
 ```bash
-# International format, digits only — no +, spaces or dashes.
-# Moroccan mobile numbers are 2126XXXXXXXX (12 digits).
+# Moroccan mobile numbers look like 2126XXXXXXXX (12 digits)
 WHATSAPP_NUMBER=212612345678
 ```
 
-A `+212 6 12-34-56-78` value works too — non-digits are stripped and a leading `00` is dropped — but digits only is the safe form. If the value is empty, has fewer than 8 or more than 15 digits, or is left at the placeholder `212600000000`, the widget and the product button are omitted from the HTML entirely rather than rendered dead (the product page still shows its Save button).
-
----
+Spaces, `+`, dashes and a leading `00` are cleaned up automatically. If the number is empty, shorter than 8 digits, longer than 15, or still the placeholder `212600000000`, the WhatsApp buttons are hidden.
 
 ## Telegram supplier bot
 
-Forward a supplier's Telegram post and get a reviewable product draft on the storefront. The bot reads photos and Arabic/French captions, enriches them into a product (price, variations, colour, material, finish, pieces) and waits for your approval — nothing is published automatically.
-<img width="1918" height="920" alt="Screenshot 2026-12-13 051022" src="https://github.com/user-attachments/assets/2542d893-b272-4913-a02b-420471738dee" />
-
-
-**Bot:** [@maria_importbot](https://t.me/maria_importbot) · **Dashboard:** `/dashboard/imports/` (staff only)
-
-### What it is
-
-- **Supplier → catalogue pipeline.** You forward photos and/or a caption to the bot; it becomes a draft in the review dashboard, not a live product.
-- **Offline first.** A built-in Arabic/French parser handles most captions at zero cost. Google Gemini is only called when the parser is unsure or the post needs photo reading.
-- **Everything editable.** Photos, cover image, title, category, material, finish, colour, variations, ensemble pieces and price can be fixed in the dashboard before publishing.
-- **Safe by default.** Only Telegram IDs listed in `TELEGRAM_OWNER_USER_IDS` are accepted, supplier prices stay internal, and Auto-publish is off unless you enable it.
-- **Optional infrastructure.** Works with local disk storage; Cloudinary and Gemini are opt-in upgrades.
-
-### How it works
+Forward a supplier's Telegram post to [@maria_importbot](https://t.me/maria_importbot) and get a product draft to review. The bot reads photos and Arabic or French captions, then fills in price, variations, colour, material, finish and pieces. Drafts wait for your approval unless you turn on Auto-publish.
 
 ```mermaid
 flowchart LR
-    A["Supplier post in Telegram"] --> B["telegram_poll"]
-    B --> C["Message + media stored"]
+    A["Supplier post"] --> B["telegram_poll"]
+    B --> C["Message and media saved"]
     C --> D{"Offline parser confident?"}
     D -- yes --> E["Product draft"]
     D -- no --> F["Gemini extraction"]
@@ -136,46 +131,42 @@ flowchart LR
     G --> H["Published product"]
 ```
 
-1. **Forward the post** — photos first then the caption, or the caption first then photos. Albums are grouped as one post; a follow-up message is merged into the newest draft from the same chat.
-2. **The poller picks it up** — `telegram_poll` long-polls Telegram, stores the message/media and queues an import job.
-3. **Extraction** — the offline parser reads price, pieces, material, colour and set/ensemble hints; Gemini fills the gaps when needed. Duplicate photos are hashed and skipped.
-4. **Draft with a checklist** — the dashboard shows every missing field at once and blocks publishing until they are fixed.
-5. **Approve & publish** — one click creates the real `Product` with images and variants. Auto-publish can skip the click for clean, price-confirmed drafts.
+**Why it works well**
 
-### Requirements
+- **Offline first.** A built-in parser handles most captions for free. Gemini is called only when needed.
+- **You stay in control.** Every field can be edited before publishing.
+- **Private by default.** Only the Telegram IDs you list are accepted, and supplier prices stay internal.
 
-- A bot token from [@BotFather](https://t.me/BotFather) (`/mybots` → your bot → API Token).
-- Your numeric Telegram id from [@userinfobot](https://t.me/userinfobot) so the bot only accepts your posts.
-- A staff account to open the dashboard:
+### Set it up
 
-```bash
-python manage.py createsuperuser
-```
-
-- Optional: a Gemini API key from [aistudio.google.com](https://aistudio.google.com/apikey), and a `CLOUDINARY_URL` if you want media stored off the local disk.
+1. Get a bot token from [@BotFather](https://t.me/BotFather) (`/mybots` → your bot → API Token).
+2. Get your numeric Telegram ID from [@userinfobot](https://t.me/userinfobot).
+3. Add both to `.env` as `TELEGRAM_BOT_TOKEN` and `TELEGRAM_OWNER_USER_IDS`.
+4. Create a staff account with `python manage.py createsuperuser`.
+5. Optional: add a [Gemini API key](https://aistudio.google.com/apikey) or a `CLOUDINARY_URL`.
 
 ### Run it
 
-**Windows — one click:**
+**Windows, one click:**
 
 ```cmd
 run_bot.bat
 ```
 
-It checks the configuration, applies migrations, verifies the token with Telegram, starts the site on `http://127.0.0.1:8000`, launches the poller in the same window (showing `queue N · to review N` every ~15 seconds) and opens `/dashboard/imports/`. Stop it with `Ctrl+C`. See `README_TO_RUN_BOT.md` for the short setup guide.
+This checks your settings, applies migrations, verifies the token, starts the site and the bot, and opens `/dashboard/imports/`. Press `Ctrl+C` to stop. The short guide is in [README_TO_RUN_BOT.md](README_TO_RUN_BOT.md).
 
 **Manual:**
 
 ```bash
 python manage.py migrate
-python manage.py telegram_poll --check   # verify the token
-python manage.py telegram_poll           # start long-polling
-python manage.py import_worker           # optional: process queued jobs
-python manage.py gemini_check            # optional: verify the AI key
-python manage.py upload_media_to_cloudinary  # optional backfill
+python manage.py telegram_poll --check          # verify the token
+python manage.py telegram_poll                  # start the bot
+python manage.py import_worker                  # optional: process queued jobs
+python manage.py gemini_check                   # optional: verify the AI key
+python manage.py upload_media_to_cloudinary     # optional: upload existing media
 ```
 
-Webhook mode (production, behind a public HTTPS domain):
+**Webhook mode** (production, public HTTPS domain):
 
 ```bash
 python manage.py telegram_set_webhook https://yourdomain.com
@@ -183,125 +174,132 @@ python manage.py telegram_set_webhook https://yourdomain.com
 
 The webhook route is `/telegram/webhook/<TELEGRAM_WEBHOOK_SECRET>/`.
 
-### Configuration (`.env`)
+### Review and publish
+
+1. **Forward one product at a time.** Photos then caption, or caption then photos. Albums count as one post.
+2. **Open** `/dashboard/imports/` (staff only) and filter drafts by status.
+3. **Fix what's missing.** The checklist blocks publishing until every required field is filled.
+4. **Edit if needed:** photos, cover, variation swatches and set pieces. You can also re-run the AI or the caption parser.
+5. **Approve & publish.**
+
+<details>
+<summary><b>All bot settings</b></summary>
+
+<br>
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `TELEGRAM_BOT_TOKEN` | — | Token from @BotFather. Empty means the bot is disabled |
-| `TELEGRAM_OWNER_USER_IDS` | — | Comma-separated Telegram user ids allowed to feed the bot |
-| `TELEGRAM_OWNER_CHAT_ID` | — | Optional private chat id for owner notifications |
+| `TELEGRAM_BOT_TOKEN` | none | Token from @BotFather. Empty disables the bot |
+| `TELEGRAM_OWNER_USER_IDS` | none | Comma-separated user IDs allowed to send posts |
+| `TELEGRAM_OWNER_CHAT_ID` | none | Private chat ID for owner notifications (optional) |
 | `TELEGRAM_MODE` | `polling` | `polling` or `webhook` |
-| `TELEGRAM_WEBHOOK_SECRET` | — | Required in webhook mode; also part of the URL |
-| `GEMINI_API_KEY` | — | Optional; enables AI extraction |
-| `GEMINI_MODEL` | `gemini-3.5-flash` | Model used to read photos and captions |
+| `TELEGRAM_WEBHOOK_SECRET` | none | Required in webhook mode |
+| `GEMINI_API_KEY` | none | Enables AI extraction (optional) |
+| `GEMINI_MODEL` | `gemini-3.5-flash` | Reads photos and captions |
 | `GEMINI_TEXT_MODEL` | `gemini-3.5-flash-lite` | Cheaper model tried first for text-only posts |
-| `CLOUDINARY_URL` | — | Optional; keeps imported media on Cloudinary |
-| `SITE_BASE_URL` | `http://127.0.0.1:8000` | Public base URL used in links and notifications |
-| `IMPORT_PROFIT_MARGIN` | `20` | MAD added to every confirmed supplier price |
-| `IMPORT_DEFAULT_STOCK` | `10` | Stock assigned when a draft is published |
-| `IMPORT_MAX_MEDIA_MB` | `20` | Per-file media size limit |
-| `IMPORT_PRICE_CONFIDENCE` | `0.6` | Below this confidence the supplier price stays unconfirmed |
-| `IMPORT_AI_SKIP_TEXT` | `true` | Skip Gemini when the offline parser already understood the caption |
+| `CLOUDINARY_URL` | none | Stores imported media on Cloudinary (optional) |
+| `SITE_BASE_URL` | `http://127.0.0.1:8000` | Base URL for links and notifications |
+| `IMPORT_PROFIT_MARGIN` | `20` | MAD added to each confirmed supplier price |
+| `IMPORT_DEFAULT_STOCK` | `10` | Stock given to published drafts |
+| `IMPORT_MAX_MEDIA_MB` | `20` | Size limit per file |
+| `IMPORT_PRICE_CONFIDENCE` | `0.6` | Below this, the price stays unconfirmed |
+| `IMPORT_AI_SKIP_TEXT` | `true` | Skip Gemini when the parser understood the caption |
 
-Values are read once at startup — restart the poller after editing `.env`.
+Restart the bot after editing `.env`.
 
-### Reviewing drafts
+</details>
 
-Open `http://127.0.0.1:8000/dashboard/imports/`:
+<details>
+<summary><b>How it saves AI tokens</b></summary>
 
-- Status chips and filters: to review, received, processing, needs review, missing price, ready, published, failed, rejected.
-- **Before publishing** lists every missing field; Publish stays blocked until they are fixed.
-- Per draft: photo editor and cover selection, **Re-run AI extraction**, **Parse caption text**, variation swatches, ensemble pieces, delete.
-- **Approve & publish** publishes in one click; a separate Approve click is optional. **Auto-publish** lives in the importer settings.
+<br>
 
-### Token-saving defaults
+- Captions the offline parser understands skip Gemini.
+- Photos are sent at 768 px and near-identical copies are skipped.
+- Identical caption and photos reuse the last result for 24 hours.
+- Text-only posts try the cheaper model first.
 
-- Text-only captions that the offline parser understood skip Gemini entirely.
-- Photos are sent to the model at 768 px and near-identical copies are skipped.
-- Identical caption + photos reuse the previous extraction for 24 hours.
-- Text-only posts try the cheaper `gemini-3.5-flash-lite` model first.
+</details>
 
-### Troubleshooting
+<details>
+<summary><b>Troubleshooting</b></summary>
 
-- `Ignored Telegram update from unauthorized chat/user …` — add your id to `TELEGRAM_OWNER_USER_IDS` and restart.
-- Token rejected — copy the API Token again from @BotFather; it must look like `digits:letters_and_numbers`.
-- Post created an empty or mixed draft — delete it and re-forward in the documented order (photos then caption, one product at a time).
-- Dashboard asks for a login — the importer is staff-only; use `createsuperuser` or mark the account as staff.
+<br>
 
----
+| Problem | Fix |
+|---|---|
+| `Ignored Telegram update from unauthorized chat/user` | Add your ID to `TELEGRAM_OWNER_USER_IDS` and restart |
+| Token rejected | Copy it again from @BotFather. It looks like `digits:letters_and_numbers` |
+| Empty or mixed draft | Delete it and forward again, one product at a time |
+| Dashboard asks for login | Use a staff account |
+
+</details>
+
+## Deployment
+
+### VPS or custom domain
+
+1. In `.env`, set `DEBUG=False` and a strong `SECRET_KEY`.
+2. Set `DATABASE_URL` to your PostgreSQL database.
+3. Set `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` to your domain.
+4. Run `python manage.py collectstatic`.
+5. Serve with Gunicorn behind Nginx, Caddy or Cloudflare Tunnel.
+
+`config/settings/prod.py` already enforces HTTPS, HSTS, secure cookies, MIME-sniff protection and a referrer policy. You need a domain with a valid SSL certificate.
+
+### Windows with Cloudflare
+
+Install `cloudflared` once (it can also be installed by `requirements.txt`):
+
+```powershell
+winget install Cloudflare.cloudflared
+```
+
+Then start the launcher:
+
+```cmd
+run_live.bat
+```
 
 ## Project layout
 
-```
+```text
 mariav0.1/
 ├── apps/
-│   ├── accounts/       # Custom user model, login, register, profile, Google OAuth
-│   ├── cart/           # Session cart + coupons
-│   ├── core/           # Shared abstract models and template tags
-│   ├── dashboard/      # Customer dashboard + staff/admin tools
-│   ├── home/           # Homepage, discounts data, about, contact, sitemap
-│   ├── importer/       # Telegram bot, AI extraction, review dashboard
-│   ├── orders/         # Checkout, order creation, confirmation and WhatsApp links
-│   ├── packages/       # Curated jewellery bundles
-│   ├── payments/       # Payment stub (COD + bank transfer)
-│   ├── products/       # Catalogue, categories, filters, product detail
-│   ├── reviews/        # Star ratings and text reviews
-│   └── wishlist/       # Saved products per user
-├── config/
-│   └── settings/
-│       ├── base.py
-│       ├── dev.py
-│       └── prod.py
-├── static/
-│   ├── css/base.css    # Shared styles, mobile shell, components
-│   ├── css/desktop.css # Desktop-only layout (>= 992px)
-│   ├── css/importer.css # Telegram import dashboard styles
-│   ├── img/            # Brand, category, package and discount imagery
-│   └── js/             # Cart, filters, carousels, WhatsApp button
-├── templates/          # Global templates including admin overrides
-├── README_TO_RUN_BOT.md # Short Telegram bot setup guide
-├── run_bot.bat         # Windows launcher: storefront + Telegram poller
+│   ├── accounts/          # Users, login, profile, Google OAuth
+│   ├── cart/              # Session cart and coupons
+│   ├── core/              # Shared models and template tags
+│   ├── dashboard/         # Customer and staff tools
+│   ├── home/              # Homepage, discounts, about, contact, sitemap
+│   ├── importer/          # Telegram bot, AI extraction, review dashboard
+│   ├── orders/            # Checkout, confirmation, WhatsApp links
+│   ├── packages/          # Gift bundles
+│   ├── payments/          # COD and bank transfer stub
+│   ├── products/          # Catalogue, filters, product pages
+│   ├── reviews/           # Ratings and reviews
+│   └── wishlist/          # Saved products
+├── config/settings/       # base.py, dev.py, prod.py
+├── static/                # CSS, images, JavaScript
+├── templates/             # Global templates and admin overrides
+├── README_TO_RUN_BOT.md   # Short bot setup guide
+├── run_bot.bat            # Windows: storefront and bot
 ├── seed_demo_products.py
-└── .env.example        # Environment variable reference
+└── .env.example
 ```
 
----
-
-## Checks and tests
+## Tests
 
 ```bash
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test
-python manage.py test apps.importer   # bot pipeline, parsing, colour detection, publishing
+python manage.py test apps.importer    # bot, parsing, colour detection, publishing
 ```
 
-The suite covers accounts, cart, coupons, checkout, orders, packages, products, reviews, wishlist, dashboard and homepage sections (including the discounts carousel), plus **99 tests for the Telegram importer**.
+The suite covers accounts, cart, coupons, checkout, orders, packages, products, reviews, wishlist, dashboard and homepage, plus **99 tests for the Telegram importer**.
 
----
+## Roadmap
 
-### On Windows:
-
-1. Install Cloudflare CLI (one-time setup in PowerShell):
-   ```powershell
-   winget install Cloudflare.cloudflared
-   ```
-
-   ...or it is installed automatically with `requirements.txt`.
-
-2. Run the launcher:
-   ```cmd
-   run_live.bat
-   ```
-
----
-
-## Running in production (Custom Domain / VPS)
-
-1. Set `DEBUG=False` and a strong `SECRET_KEY` in your `.env`
-2. Set `DATABASE_URL` to your PostgreSQL connection string
-3. Set `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` to your domain
-4. Run `python manage.py collectstatic`
-5. Serve with Gunicorn behind Nginx, Caddy, or Cloudflare Tunnel
-
-The `prod.py` settings file already has HTTPS enforcement, HSTS, secure cookies, MIME-sniff protection and referrer policy configured. You just need to point it at a real domain with a valid SSL certificate.
+- [x] WhatsApp quick chat and product enquiry button
+- [ ] Online payments (currently Cash on Delivery and bank transfer only)
+- [ ] Move production from SQLite to PostgreSQL
