@@ -14,6 +14,7 @@ from django.contrib.auth.views import (
 )
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import (
     ProfileForm,
@@ -135,9 +136,14 @@ def google_login(request):
     state = secrets.token_urlsafe(32)
     request.session["google_oauth_state"] = state
 
-    # Store optional next URL for redirect after login
+    # Store optional next URL for redirect after login (same-host relative
+    # paths only, so the OAuth flow cannot be used as an open redirect).
     next_url = request.GET.get("next")
-    if next_url:
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
         request.session["google_oauth_next"] = next_url
 
     redirect_uri = request.build_absolute_uri(reverse("accounts:google_callback"))
@@ -246,7 +252,7 @@ def google_callback(request):
             user.save(update_fields=["first_name", "last_name"])
 
         # Specify backend explicitly and log the user in
-        user.backend = "django.contrib.auth.backends.ModelBackend"
+        user.backend = "apps.accounts.throttle.ThrottledBackend"
         login(request, user)
 
         if created:
@@ -255,7 +261,11 @@ def google_callback(request):
             messages.success(request, f"Welcome back, {user.first_name or user.email}!")
 
         next_url = request.session.pop("google_oauth_next", None)
-        if next_url:
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
             return redirect(next_url)
         if user.is_staff:
             return redirect("dashboard:admin")

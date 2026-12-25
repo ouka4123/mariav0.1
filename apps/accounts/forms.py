@@ -8,9 +8,11 @@ from django.contrib.auth.forms import (
     SetPasswordForm,
 )
 
+from apps.core.phone import normalize_phone, validate_phone
 from apps.core.translation import translate
 
 from .models import Profile, User
+from apps.accounts.throttle import is_locked
 
 
 class UserRegistrationForm(UserCreationForm):
@@ -63,6 +65,14 @@ class UserLoginForm(AuthenticationForm):
         self.fields["username"].label = translate("Email")
         self.fields["password"].label = translate("Password")
 
+    def clean(self):
+        email = self.cleaned_data.get("username")
+        if email and is_locked(self.request, email):
+            raise forms.ValidationError(
+                translate("Too many attempts. Please wait 15 minutes and try again.")
+            )
+        return super().clean()
+
 
 class UserPasswordChangeForm(PasswordChangeForm):
     """Password change form (default behaviour, custom label styling)."""
@@ -112,8 +122,24 @@ class ProfileForm(forms.ModelForm):
         model = Profile
         fields = ("phone", "address", "city", "postal_code")
         widgets = {
+            "phone": forms.TextInput(
+                attrs={
+                    "class": "form-control qm-input qm-phone-input",
+                    "placeholder": "06 12 34 56 78",
+                    "inputmode": "tel",
+                    "autocomplete": "tel",
+                    "dir": "ltr",
+                }
+            ),
             "address": forms.Textarea(attrs={"rows": 2}),
         }
+
+    def clean_phone(self):
+        # Profile phone is optional; only validate/normalise when supplied.
+        phone = normalize_phone(self.cleaned_data.get("phone"))
+        if phone:
+            validate_phone(phone)
+        return phone
 
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop("user", None)

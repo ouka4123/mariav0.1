@@ -16,7 +16,7 @@
                             ☆
                         {% endif %}
                     {% endfor %}
-                    <span class="text-muted small ms-1">{{ rating_count }} review{{ rating_count|pluralize }}</span>
+                    <span class="text-muted small ms-1">{{ rating_count }} {% if rating_count == 1 %}{{ 'review'|tr }}{% else %}{{ 'reviews'|tr }}{% endif %}</span>
                 </div>
                 {% for bucket in rating_distribution %}
                     <div class="d-flex align-items-center gap-2 small mb-1">
@@ -43,7 +43,7 @@
                         <label class="form-label small fw-bold">{{ 'Your rating'|tr }}</label>
                         <select name="rating" class="form-select" style="max-width:140px;">
                             {% for value, label in review_form.fields.rating.choices %}
-                                <option value="{{ value }}">{{ label }} star{{ value|pluralize }}</option>
+                                <option value="{{ value }}">{{ label }} {% if value == 1 %}{{ 'star'|tr }}{% else %}{{ 'stars'|tr }}{% endif %}</option>
                             {% endfor %}
                         </select>
                     </div>

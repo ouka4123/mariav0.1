@@ -74,7 +74,7 @@ def get_updates(*, offset=None, timeout=25, limit=100):
     params = {
         "timeout": max(0, int(timeout)),
         "limit": max(1, min(int(limit), 100)),
-        "allowed_updates": ["message"],
+        "allowed_updates": ["message", "callback_query"],
     }
     if offset is not None:
         params["offset"] = offset
@@ -124,7 +124,7 @@ def download_file(file_id, *, max_bytes):
     )
 
 
-def send_message(chat_id, text, *, disable_web_page_preview=True):
+def send_message(chat_id, text, *, disable_web_page_preview=True, reply_markup=None):
     """Send a plain-text message, splitting Telegram's 4096-char limit."""
     if not chat_id:
         raise TelegramError("No owner chat id configured for notifications.")
@@ -133,17 +133,37 @@ def send_message(chat_id, text, *, disable_web_page_preview=True):
         return None
     sent = None
     for start in range(0, len(text), 4000):
-        sent = api_call(
-            "sendMessage",
-            chat_id=chat_id,
-            text=text[start:start + 4000],
-            disable_web_page_preview=disable_web_page_preview,
-        )
+        params = {
+            "chat_id": chat_id,
+            "text": text[start:start + 4000],
+            "disable_web_page_preview": disable_web_page_preview,
+        }
+        if reply_markup:
+            params["reply_markup"] = reply_markup
+        sent = api_call("sendMessage", **params)
     return sent
 
 
+def send_document(chat_id, path):
+    url = f"{_api_base()}/bot{_token()}/sendDocument"
+    try:
+        with open(path, "rb") as handle:
+            response = requests.post(url, data={"chat_id": chat_id}, files={"document": handle}, timeout=120)
+        payload = response.json()
+    except (requests.RequestException, ValueError) as exc:
+        # The exception text can contain the bot token, so it is not repeated.
+        raise TelegramError(f"Telegram file upload failed ({type(exc).__name__}).") from None
+    if not payload.get("ok"):
+        raise TelegramError(f"Telegram file upload error: {payload.get('description')}")
+    return payload.get("result")
+
+
+def answer_callback(callback_id):
+    return api_call("answerCallbackQuery", callback_query_id=callback_id)
+
+
 def set_webhook(url, *, secret=""):
-    params = {"url": url, "allowed_updates": ["message"]}
+    params = {"url": url, "allowed_updates": ["message", "callback_query"]}
     if secret:
         params["secret_token"] = secret
     return api_call("setWebhook", **params)

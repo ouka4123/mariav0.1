@@ -1859,3 +1859,87 @@ class TelegramClientTests(TestCase):
         self.assertEqual(kwargs["timeout"], 20)
         self.assertEqual(kwargs["json"]["timeout"], 5)
         self.assertEqual(kwargs["json"]["limit"], 100)
+
+
+class CloudinaryMigrationCommandTests(TestCase):
+    def setUp(self):
+        self.media_root = tempfile.mkdtemp(prefix="cloudinary-migration-")
+        self.addCleanup(shutil.rmtree, self.media_root, True)
+        override = override_settings(
+            MEDIA_ROOT=self.media_root,
+            CLOUDINARY_URL="cloudinary://key:secret@demo",
+        )
+        override.enable()
+        self.addCleanup(override.disable)
+
+    def _upload(self, name):
+        return SimpleUploadedFile(name, b"fake-image-bytes", content_type="image/jpeg")
+
+    def test_migrates_every_storefront_image_field(self):
+        from apps.packages.models import Package
+        from apps.products.models import ProductImage
+        from apps.reviews.models import Review
+
+        category = Category.objects.create(name="Rings", image=self._upload("cat.jpg"))
+        product = Product.objects.create(
+            name="Ring", category=category, price=100, quantity=5,
+            main_image=self._upload("main.jpg"),
+        )
+        gallery = ProductImage.objects.create(product=product, image=self._upload("gallery.jpg"))
+        package = Package.objects.create(name="Set", image=self._upload("pack.jpg"))
+        reviewer = User.objects.create_user(email="reviewer@example.com", password="x")
+        review = Review.objects.create(
+            product=product, user=reviewer, rating=5, comment="Nice",
+            image=self._upload("review.jpg"),
+        )
+        asset = MediaAsset.objects.create(
+            kind=MediaKind.ORIGINAL_PHOTO, file=self._upload("original.jpg")
+        )
+
+        with patch(
+            "apps.importer.storage.CloudinaryStorage.upload_path",
+            side_effect=lambda name, path: f"image/cloud-{name.replace('/', '-')}",
+        ) as upload:
+            out = StringIO()
+            call_command("upload_media_to_cloudinary", stdout=out)
+
+        self.assertEqual(upload.call_count, 6)
+        self.assertIn("uploaded=6", out.getvalue())
+        for obj, field in (
+            (category, "image"),
+            (product, "main_image"),
+            (gallery, "image"),
+            (package, "image"),
+            (review, "image"),
+            (asset, "file"),
+        ):
+            obj.refresh_from_db()
+            self.assertTrue(
+                getattr(obj, field).name.startswith("image/cloud-"),
+                f"{obj._meta.label}.{field} was not migrated",
+            )
+
+        # Running again skips rows that already hold Cloudinary tokens.
+        with patch(
+            "apps.importer.storage.CloudinaryStorage.upload_path"
+        ) as upload_again:
+            out = StringIO()
+            call_command("upload_media_to_cloudinary", stdout=out)
+        upload_again.assert_not_called()
+        self.assertIn("uploaded=0", out.getvalue())
+
+    def test_dry_run_changes_nothing(self):
+        from apps.reviews.models import Review
+
+        category = Category.objects.create(name="Rings")
+        product = Product.objects.create(
+            name="Ring", category=category, price=100, quantity=5,
+            main_image=self._upload("dry.jpg"),
+        )
+        with patch("apps.importer.storage.CloudinaryStorage.upload_path") as upload:
+            out = StringIO()
+            call_command("upload_media_to_cloudinary", "--dry-run", stdout=out)
+        upload.assert_not_called()
+        product.refresh_from_db()
+        self.assertTrue(product.main_image.name.startswith("products/"))
+        self.assertIn("would upload [Product]", out.getvalue())

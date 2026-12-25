@@ -121,6 +121,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Custom user model (email-based login)
 AUTH_USER_MODEL = "accounts.User"
+# Password login with a limit on repeated wrong attempts.
+AUTHENTICATION_BACKENDS = ["apps.accounts.throttle.ThrottledBackend"]
 
 # Internationalization
 LANGUAGE_CODE = "en"
@@ -168,7 +170,9 @@ LOGOUT_REDIRECT_URL = "home:index"
 
 # Email (dev uses console backend; prod overrides in prod.py)
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = "no-reply@maira-bijouterie.ma"
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="no-reply@maira-bijouterie.ma")
+# Staff recipients for new-order alerts (comma-separated). Empty disables email alerts.
+ORDER_NOTIFICATION_EMAILS = env.list("ORDER_NOTIFICATION_EMAILS", default=[])
 
 # Shopping cart
 SHIPPING_FLAT_RATE = "30.00"

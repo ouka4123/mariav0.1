@@ -39,6 +39,7 @@ from .models import (
 )
 from .services.ai_extractor import AIExtractionError, is_configured
 from .services.crop import CropError, edit_asset
+from .services import learning
 from .services.ingest import ingest_update
 from .services.jobs import retry_message, run_due_jobs
 from .services.text_extraction import parse_supplier_text
@@ -356,9 +357,11 @@ def _handle_action(request, draft):
     settings_obj = ImporterSettings.load()
 
     if action == "edit":
+        before = learning.snapshot(draft)
         form = ProductEditForm(request.POST, instance=draft, prefix="product")
         if form.is_valid():
             form.save()
+            learning.record(draft, before)
             messages.success(request, "Product details saved.")
             return redirect("importer:detail", pk=draft.pk)
         return render(

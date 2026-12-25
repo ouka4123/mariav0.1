@@ -1,9 +1,12 @@
-"""Order services: turning a cart or fast-command product into an Order.
+"""Order services: turning a cart or quick-order product into an Order.
 
 ``place_order`` snapshots the cart's state into an Order + OrderItems,
 decrements stock, and clears the cart.
 ``place_quick_order`` creates a single-item express Order directly without
 clearing the user's existing cart.
+``set_order_status`` is the single place where an order's status changes:
+cancelling restores stock exactly once, and a cancelled order whose stock was
+restored can never be un-cancelled.
 """
 from decimal import Decimal
 
@@ -19,7 +22,13 @@ from apps.cart.services import (
 from apps.core.translation import translate
 from apps.products.models import Product, ProductVariant
 
-from .models import Order, OrderItem
+from .models import Order, OrderItem, OrderStatus
+from .notifications import notify_new_order
+
+
+def _schedule_new_order_alert(order):
+    """Alert staff after the surrounding transaction actually commits."""
+    transaction.on_commit(lambda order_id=order.pk: notify_new_order(order_id))
 
 
 @transaction.atomic
@@ -37,7 +46,7 @@ def place_order(
 ):
     """Create an Order from ``cart`` and empty the cart.
 
-    ``user`` may be None for guest Fast Command orders.
+    ``user`` may be None for guest Quick Order orders.
     Raises ValueError when the cart is empty or an item exceeds the
     available stock. Returns the newly created Order.
     """
@@ -91,6 +100,7 @@ def place_order(
     cart.items.all().delete()
     cart.coupon = None
     cart.save(update_fields=("coupon", "updated_at"))
+    _schedule_new_order_alert(order)
     return order
 
 
@@ -108,8 +118,9 @@ def place_quick_order(
     postal_code="",
     payment_method,
     notes="",
+    quick_token="",
 ):
-    """Create an express single-product Order directly (Fast Command)."""
+    """Create an express single-product Order directly (Quick Order)."""
     quantity = max(int(quantity), 1)
     ok, error = validate_item(product, variant)
     if not ok:
@@ -140,6 +151,7 @@ def place_quick_order(
         shipping=shipping,
         total=total,
         notes=notes,
+        quick_token=quick_token or None,
     )
 
     OrderItem.objects.create(
@@ -153,7 +165,62 @@ def place_quick_order(
         quantity=quantity,
     )
     _decrement_stock(product.pk, variant.pk if variant else None, quantity)
+    _schedule_new_order_alert(order)
     return order
+
+
+@transaction.atomic
+def set_order_status(order, new_status):
+    """Change an order's status, keeping stock consistent.
+
+    Cancelling restores the purchased quantities exactly once (tracked by
+    ``Order.stock_restored``). An order whose stock was restored cannot be
+    moved back out of ``cancelled``; doing so raises ``ValueError``.
+    """
+    if new_status not in OrderStatus.values:
+        raise ValueError(translate("Invalid order status."))
+
+    order_id = order.pk if isinstance(order, Order) else order
+    locked = Order.objects.select_for_update().get(pk=order_id)
+    if locked.status == new_status:
+        return locked
+
+    if new_status == OrderStatus.CANCELLED:
+        if not locked.stock_restored:
+            _restore_stock(locked)
+            locked.stock_restored = True
+        locked.status = new_status
+        locked.save(update_fields=("status", "stock_restored", "updated_at"))
+        return locked
+
+    if locked.stock_restored:
+        raise ValueError(
+            translate(
+                "This order was cancelled and its stock was restored, "
+                "so it cannot be reactivated."
+            )
+        )
+    locked.status = new_status
+    locked.save(update_fields=("status", "updated_at"))
+    return locked
+
+
+def cancel_order(order):
+    """Cancel an order and restore its stock (idempotent)."""
+    return set_order_status(order, OrderStatus.CANCELLED)
+
+
+def _restore_stock(order):
+    """Put every item's quantity back, locking the stock rows first."""
+    for item in order.items.all():
+        if item.variant_id:
+            variant = ProductVariant.objects.select_for_update().get(pk=item.variant_id)
+            variant.stock += item.quantity
+            variant.save(update_fields=("stock", "updated_at"))
+        elif item.product_id:
+            product = Product.objects.select_for_update().get(pk=item.product_id)
+            product.quantity += item.quantity
+            product.save(update_fields=("quantity", "updated_at"))
 
 
 def _decrement_stock(product_id, variant_id, quantity):

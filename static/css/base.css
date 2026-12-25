@@ -38,7 +38,6 @@ html[dir="rtl"] .brand-logo {
 html[dir="rtl"] .text-end { text-align: left !important; }
 html[dir="rtl"] .text-start { text-align: right !important; }
 html[dir="rtl"] .qm-language-form { margin-left: 0.25rem; margin-right: 0; }
-html[dir="rtl"] .qm-sticky-cart-cta { transform: scaleX(-1); }
 
 .qm-language-form { margin-right: 0.25rem; }
 .qm-language-btn {
@@ -2585,7 +2584,7 @@ main {
 /* ==========================================================================
    QuickMarket Mobile-Primary Design System (.qm-*)
    Always renders in a crisp mobile-app shell (max 480px) optimized for
-   fast bijouterie browsing, 1-tap cart add, Fast Command, & Manager entry.
+   fast bijouterie browsing, 1-tap cart add, Quick Order, & Manager entry.
    ========================================================================== */
 .qm-body {
     background: #f3efe7;
@@ -3584,7 +3583,7 @@ main {
     color: #D4AF37 !important;
 }
 
-/* ── Fast Command Heading: Black ────────────────────────────── */
+/* ── Quick Order Heading: Black ─────────────────────────────── */
 .qm-page-title {
     color: #1C1917 !important;
 }
@@ -3771,3 +3770,58 @@ main.qm-contact-page ~ .qm-footer {
         transition: none;
     }
 }
+
+/* ---------- Quick Order checkout page ----------
+   The sticky cart bar and floating WhatsApp button sit over the submit
+   button on mobile checkout, so both are hidden while checking out. */
+body.qm-checkout .qm-sticky-cart,
+body.qm-checkout #qm-sticky-cart,
+body.qm-checkout .qm-whatsapp-widget {
+    display: none !important;
+}
+
+/* ---------- Phone numbers stay LTR ----------
+   Phone inputs/values are left-to-right even on Arabic RTL pages. */
+.qm-phone-input,
+.qm-phone-ltr {
+    direction: ltr;
+    unicode-bidi: plaintext;
+}
+.qm-phone-input {
+    text-align: left;
+}
+html[dir="rtl"] .qm-phone-input {
+    text-align: right;
+}
+
+/* ---------- Seller dashboard ---------- */
+.qm-stat, .qm-panel, .qm-order {
+    background: rgba(255,255,255,0.88);
+    border: 1px solid rgba(212,175,55,0.22);
+    border-radius: 1rem;
+}
+.qm-stat { padding: 0.8rem 1rem; height: 100%; }
+.qm-stat span { display: block; font-size: 0.75rem; color: var(--maira-accent); font-weight: 600; }
+.qm-stat strong { font-size: 1.5rem; color: var(--maira-dark); }
+.qm-stat small { font-size: 0.75rem; }
+.qm-seller-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.6rem; }
+.qm-panel { padding: 0.4rem 1rem; margin-bottom: 1.5rem; }
+.qm-panel li { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.6rem 0; font-size: 0.9rem; }
+.qm-panel li + li { border-top: 1px solid rgba(212,175,55,0.15); }
+.qm-panel a { color: var(--maira-dark); text-decoration: none; }
+.qm-order { padding: 1rem; margin-bottom: 0.75rem; border-inline-start-width: 5px; }
+.qm-order-pending { border-inline-start-color: #d4af37; }
+.qm-order-processing { border-inline-start-color: #3b76c4; }
+.qm-order-delivered { border-inline-start-color: #2e8b57; }
+.qm-order-cancelled { border-inline-start-color: #999; opacity: 0.65; }
+.qm-order-total { font-weight: 700; white-space: nowrap; }
+.qm-order-btn {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem;
+    border-radius: 2rem; border: 1px solid rgba(0,0,0,0.2);
+    color: var(--maira-dark); text-decoration: none; font-weight: 600; font-size: 0.85rem;
+}
+.qm-order-wa { background: #128c4a; border-color: #128c4a; color: #fff; }
+.qm-order-wa:hover { color: #fff; }
+.qm-order-status { min-height: 44px; min-width: 130px; border-radius: 2rem; }
+/* The floating button opens the shop's own chat, so sellers don't need it here. */
+body.qm-seller .qm-whatsapp-widget { display: none !important; }

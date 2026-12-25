@@ -20,34 +20,7 @@
         </div>
     </div>
     <div class="qm-hero-media">
-        <video class="qm-hero-video" autoplay muted playsinline poster="{% static 'img/bracelets_categories.jpeg' %}" aria-hidden="true">
-            <source src="{% static 'img/video_home_page.mp4' %}" type="video/mp4">
-        </video>
-        <script>
-            (function () {
-                var v = document.querySelector(".qm-hero-video");
-                if (!v) return;
-                var dir = 1, last = 0;
-                function step(ts) {
-                    if (dir === -1) {
-                        if (last) v.currentTime = Math.max(0, v.currentTime - (ts - last) / 1000);
-                        last = ts;
-                        if (v.currentTime <= 0.04) {
-                            dir = 1;
-                            last = 0;
-                            v.play();
-                            return;
-                        }
-                        requestAnimationFrame(step);
-                    }
-                }
-                v.addEventListener("ended", function () {
-                    dir = -1;
-                    last = 0;
-                    requestAnimationFrame(step);
-                });
-            })();
-        </script>
+        <img class="qm-hero-video" src="{% static 'img/bracelets_categories.jpeg' %}" alt="" aria-hidden="true">
         <div class="qm-hero-float-card">
             <span class="qm-hero-float-dot" aria-hidden="true"></span>
             <div>
@@ -97,7 +70,7 @@
         <strong>{{ 'Why trust us'|tr }}</strong>
     </span>
     <div class="qm-hero-badges">
-        <span>⚡ {{ 'Fast Command'|tr }}</span>
+        <span>⚡ {{ 'Quick Order'|tr }}</span>
         <span>🚚 {{ 'Free over'|tr }} {{ free_shipping_threshold_display }}</span>
         <span>💳 {{ 'Cash on Delivery'|tr }}</span>
     </div>

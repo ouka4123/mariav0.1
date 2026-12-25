@@ -10,3 +10,6 @@ python manage.py collectstatic --no-input
 
 # Apply database migrations
 python manage.py migrate
+
+# Ensure the configured superuser exists on production deployments
+python manage.py ensure_superuser

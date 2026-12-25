@@ -60,7 +60,7 @@
             </form>
         </div>
 
-        <p class="small text-muted mb-0">{{ 'Includes'|tr }} {{ package.products.count }} {{ 'piece'|tr }}{{ package.products.count|pluralize }}. {{ 'You can also browse and add individual items below.'|tr }}</p>
+        <p class="small text-muted mb-0">{{ 'Includes'|tr }} {{ package.products.count }} {% if package.products.count == 1 %}{{ 'piece'|tr }}{% else %}{{ 'pieces'|tr }}{% endif %}. {{ 'You can also browse and add individual items below.'|tr }}</p>
     </div>
 </div>
 

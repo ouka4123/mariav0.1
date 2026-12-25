@@ -38,7 +38,7 @@ To try it on your own machine with example products, follow the [Quick start](#q
 | **Discounts** | Full-width green silk band with a swipeable carousel showing the discount percentage, new price and struck-through old price |
 | **Gift packs** | Curated bundles with combined pricing, included products and a curved coverflow carousel |
 | **Cart & wishlist** | Session cart with quantity controls and coupon codes, plus a saved wishlist for registered users |
-| **Checkout** | Cash on Delivery or Bank Transfer, with WhatsApp order confirmation |
+| **Checkout** | Cash on Delivery or Bank Transfer, Quick Order (one-tap buy now), WhatsApp order confirmation and new-order alerts by email and Telegram |
 | **Accounts** | Email sign-up and login, Google sign-in, order history and profile |
 | **Reviews** | Star ratings and written reviews from verified buyers |
 | **WhatsApp chat** | Floating widget on every page, and **Ask on WhatsApp** on product pages with the name, price and link filled in |
@@ -47,7 +47,7 @@ To try it on your own machine with example products, follow the [Quick start](#q
 
 | Feature | What you get |
 |---|---|
-| **Staff dashboard** | Key figures, best sellers, low-stock alerts and order status updates |
+| **Staff dashboard** | Key figures, best sellers, low-stock alerts, tappable customer phone/WhatsApp actions and order status updates (cancelling restores stock once and cannot be undone) |
 | **Quick product entry** | Add a product in seconds at `/dashboard/quick-product/`, adjust stock or hide items in one tap |
 | **Supplier importer** | Forward a supplier post to the bot, review the draft, publish in one click |
 
@@ -240,13 +240,32 @@ Restart the bot after editing `.env`.
 
 ## Deployment
 
+### Render (free blueprint)
+
+The repo includes `render.yaml` (web service + PostgreSQL, both on Render's free plan). From the Render dashboard choose **New → Blueprint** and pick the repository. Set the `sync: false` secrets in the service's **Environment** tab:
+
+- `WHATSAPP_NUMBER` and `SITE_BASE_URL` (your public URL, e.g. `https://maira-bijouterie.onrender.com`)
+- `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` — `build.sh` runs `ensure_superuser` after `migrate`, so the admin account is created or promoted automatically (leave both empty to skip)
+- `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` and `ORDER_NOTIFICATION_EMAILS` for email alerts (without `EMAIL_HOST`, email is printed to the logs instead)
+- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_OWNER_CHAT_ID` for Telegram order alerts (optional)
+
+Every successful new order triggers both an email and a Telegram message after the database transaction commits; a failing channel is logged and never blocks checkout.
+
+If you switch on `CLOUDINARY_URL` after launch, migrate existing local files once so old image URLs keep working:
+
+```bash
+python manage.py upload_media_to_cloudinary --dry-run   # preview
+python manage.py upload_media_to_cloudinary             # upload all storefront + importer images
+```
+
 ### VPS or custom domain
 
 1. In `.env`, set `DEBUG=False` and a strong `SECRET_KEY`.
 2. Set `DATABASE_URL` to your PostgreSQL database.
 3. Set `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` to your domain.
-4. Run `python manage.py collectstatic`.
-5. Serve with Gunicorn behind Nginx, Caddy or Cloudflare Tunnel.
+4. Set the email, `ORDER_NOTIFICATION_EMAILS` and Telegram alert variables you want for new-order notifications.
+5. Run `python manage.py collectstatic`.
+6. Serve with Gunicorn behind Nginx, Caddy or Cloudflare Tunnel.
 
 `config/settings/prod.py` already enforces HTTPS, HSTS, secure cookies, MIME-sniff protection and a referrer policy. You need a domain with a valid SSL certificate.
 
@@ -299,7 +318,7 @@ python manage.py test
 python manage.py test apps.importer    # bot, parsing, colour detection, publishing
 ```
 
-The suite covers accounts, cart, coupons, checkout, orders, packages, products, reviews, wishlist, dashboard and homepage, plus **99 tests for the Telegram importer**.
+The suite covers accounts, phone validation, cart, coupons, checkout, Quick Order idempotency, order status/stock restoration, order alerts, packages, products, reviews, wishlist, dashboard, homepage and the Telegram importer + Cloudinary migration.
 
 ## Roadmap
 

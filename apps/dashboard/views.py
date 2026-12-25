@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 from apps.cart.context_processors import cart_context
 from apps.core.translation import translate
 from apps.orders.models import Order, OrderStatus
+from apps.orders.services import set_order_status
 from apps.products.forms import QuickProductForm
 from apps.products.models import Product
 
@@ -160,11 +161,14 @@ def quick_order_status(request, pk):
     order = get_object_or_404(Order, pk=pk)
     new_status = request.POST.get("status", "")
     if new_status in OrderStatus.values:
-        order.status = new_status
-        order.save(update_fields=("status", "updated_at"))
-        messages.success(
-            request,
-            f"{order.order_number} {translate('marked')} "
-            f"{translate(order.get_status_display())}.",
-        )
+        try:
+            updated = set_order_status(order.pk, new_status)
+        except ValueError as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(
+                request,
+                f"{order.order_number} {translate('marked')} "
+                f"{translate(updated.get_status_display())}.",
+            )
     return redirect("dashboard:admin")

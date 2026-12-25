@@ -8,10 +8,10 @@
     <meta name="theme-color" content="#fdfbf7">
     <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
     <title>{% block title %}Maira Bijouterie — {{ 'QuickMarket'|tr }}{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}Maira Bijouterie QuickMarket — Fast-command Moroccan gold-plated, stainless steel & sterling silver jewelry.{% endblock %}">
+    <meta name="description" content="{% block meta_description %}Maira Bijouterie QuickMarket — quick-order Moroccan gold-plated, stainless steel & sterling silver jewelry.{% endblock %}">
     {% block meta %}
         <meta property="og:title" content="Maira Bijouterie QuickMarket">
-        <meta property="og:description" content="Fast-command Moroccan affordable-luxury jewelry.">
+        <meta property="og:description" content="Quick-order Moroccan affordable-luxury jewelry.">
         <meta property="og:type" content="website">
     {% endblock %}
     <link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
@@ -27,7 +27,7 @@
     </script>
     {% block extra_css %}{% endblock %}
 </head>
-<body class="qm-body">
+<body class="qm-body {% block body_class %}{% endblock %}">
     <div class="qm-app-shell d-flex flex-column min-vh-100">
         {% include "includes/navbar.html" %}
 
@@ -42,7 +42,7 @@
             <a href="{% url 'cart:index' %}" class="qm-sticky-cart-inner text-decoration-none">
                 <div class="d-flex align-items-center gap-2">
                     <span class="qm-sticky-cart-count" id="qm-sticky-cart-count">{{ cart_item_count|default:0 }}</span>
-                    <span class="small fw-semibold">{{ 'Ready for Fast Command'|tr }}</span>
+                    <span class="small fw-semibold">{{ 'Ready for Quick Order'|tr }}</span>
                 </div>
                 <span class="qm-sticky-cart-cta">{{ 'View cart →'|tr }}</span>
             </a>

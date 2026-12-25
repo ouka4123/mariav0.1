@@ -86,6 +86,10 @@ def ingest_update(update):
 
     Returns ``(message, created)`` or ``(None, reason)`` when ignored.
     """
+    from .assistant import handle_update
+
+    if handle_update(update):
+        return None, False
     parsed = parse_update(update)
     if parsed is None:
         return None, "ignored_update_type"

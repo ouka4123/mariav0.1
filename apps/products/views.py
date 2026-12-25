@@ -1,4 +1,6 @@
 """Views for the products catalogue: list, detail and search."""
+from decimal import Decimal, InvalidOperation
+
 from django.db.models import Case, DecimalField, F, Q, When
 from django.shortcuts import render
 from django.views.generic import DetailView, ListView
@@ -10,6 +12,22 @@ RECENTLY_VIEWED_KEY = "recently_viewed_products"
 RECENTLY_VIEWED_LIMIT = 8
 PAGE_SIZE = 12
 CATEGORY_TILES_LIMIT = 4
+
+
+def _parse_price(raw):
+    """Return a finite non-negative Decimal, or None for missing/junk input."""
+    if raw is None:
+        return None
+    text = str(raw).strip()
+    if not text:
+        return None
+    try:
+        value = Decimal(text)
+    except (InvalidOperation, ValueError, TypeError):
+        return None
+    if not value.is_finite() or value < 0:
+        return None
+    return value
 
 
 def _category_tiles(limit=CATEGORY_TILES_LIMIT):
@@ -106,13 +124,20 @@ class ProductListView(ListView):
         if size_slug:
             queryset = queryset.filter(variants__size__slug=size_slug).distinct()
 
-        # Price range filter (effective/sale price).
-        min_price = params.get("min_price")
-        if min_price:
+        # Price range filter (effective/sale price). Invalid/negative values
+        # are ignored instead of crashing with a Decimal/FIELD error.
+        raw_min_price = params.get("min_price", "")
+        raw_max_price = params.get("max_price", "")
+        min_price = _parse_price(raw_min_price)
+        if min_price is not None:
             queryset = queryset.filter(effective_price__gte=min_price)
-        max_price = params.get("max_price")
-        if max_price:
+        max_price = _parse_price(raw_max_price)
+        if max_price is not None:
             queryset = queryset.filter(effective_price__lte=max_price)
+        self._valid_price_filters = {
+            "min_price": raw_min_price.strip() if min_price is not None else "",
+            "max_price": raw_max_price.strip() if max_price is not None else "",
+        }
 
         # Attribute filters.
         if params.get("waterproof"):
@@ -166,8 +191,8 @@ class ProductListView(ListView):
             "material": params.get("material", ""),
             "color": params.get("color", ""),
             "size": params.get("size", ""),
-            "min_price": params.get("min_price", ""),
-            "max_price": params.get("max_price", ""),
+            "min_price": getattr(self, "_valid_price_filters", {}).get("min_price", ""),
+            "max_price": getattr(self, "_valid_price_filters", {}).get("max_price", ""),
             "sort": params.get("sort", ""),
             "waterproof": params.get("waterproof", ""),
             "stainless_steel": params.get("stainless_steel", ""),

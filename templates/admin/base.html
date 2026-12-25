@@ -324,10 +324,51 @@
       .quick-grid { grid-template-columns: 1fr 1fr; }
       #maira-content { padding-left: 10px; padding-right: 10px; }
     }
+
+    /* ---- Shop colours and bigger buttons ---- */
+    html:root, html[data-theme="light"] {
+      --primary: #b8952e; --secondary: #2b2620; --accent: #d4af37;
+      --link-fg: #7a5f14; --link-hover-color: #2b2620;
+      --button-bg: #2b2620; --button-hover-bg: #4a4136;
+      --default-button-bg: #8a6d1d; --default-button-hover-bg: #6f5716;
+      --header-bg: #2b2620; --breadcrumbs-bg: #2b2620;
+      --selected-row: #faf3dc; --object-tools-bg: #8a6d1d; --object-tools-hover-bg: #6f5716;
+      --sidebar-bg: #2b2620;
+    }
+    .module h2, .module caption, #changelist-filter h2 { background: #2b2620; color: #fff; }
+    .submit-row input, input[type="submit"], .button, .object-tools a { min-height: 40px; }
+    #maira-menu-button {
+      display: none; min-height: 44px; padding: 0 16px; border-radius: 22px;
+      border: 0; background: #2b2620; color: #fff; font-weight: 700; cursor: pointer;
+    }
+    #maira-sidebar a.maira-nav-model { color: #f4efe4; }
+    #maira-sidebar a.maira-nav-app-title { color: #d4af37; }
+    .object-tools a { min-height: 0; padding: 12px 18px; }
+    /* ---- Phones: the menu folds away ---- */
+    @media (max-width: 900px) {
+      #maira-menu-button { display: inline-block; }
+      body:not(.admin-login-page) #maira-sidebar { display: none !important; }
+      body.maira-menu-open:not(.admin-login-page) #maira-sidebar {
+        display: flex !important; width: 100% !important; max-height: 70vh !important;
+      }
+    }
   </style>
 
   {% block extrastyle %}{% endblock %}
   {% block extrahead %}{% endblock %}
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/admin_maira.css' %}">
+  <script>
+    // Column names for the phone card layout.
+    document.addEventListener("DOMContentLoaded", function () {
+      var heads = document.querySelectorAll("#result_list thead th");
+      document.querySelectorAll("#result_list tbody tr").forEach(function (row) {
+        Array.prototype.forEach.call(row.children, function (cell, i) {
+          if (heads[i] && !cell.classList.contains("action-checkbox")) cell.dataset.label = heads[i].innerText.trim();
+        });
+      });
+    });
+  </script>
 </head>
 
 <body class="{% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %}"
@@ -376,6 +417,8 @@
 
     {# Top bar: breadcrumb + theme toggle #}
     <div id="maira-topbar">
+      <button type="button" id="maira-menu-button" aria-expanded="false"
+              onclick="this.setAttribute('aria-expanded', document.body.classList.toggle('maira-menu-open'))">☰ Menu</button>
       <div class="maira-breadcrumbs">
         {% block breadcrumbs %}
           <a href="{% url 'admin:index' %}">{{ 'Home'|tr }}</a>

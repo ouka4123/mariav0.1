@@ -110,7 +110,7 @@
                         </h3>
                         <span class="package-show-rule" aria-hidden="true"></span>
                         <p class="package-show-desc">{{ package.description|truncatewords:18 }}</p>
-                        <small class="package-show-count mb-1 d-block text-muted">{{ package.products.count }} piece{{ package.products.count|pluralize }} included</small>
+                        <small class="package-show-count mb-1 d-block text-muted">{{ package.products.count }} {% if package.products.count == 1 %}{{ 'piece included'|tr }}{% else %}{{ 'pieces included'|tr }}{% endif %}</small>
                         <div class="package-show-foot d-flex flex-wrap align-items-center justify-content-between gap-3 mt-2 pt-2 border-top">
                             <p class="package-show-price mb-0">
                                 <strong>{{ package.final_price|floatformat:2 }} MAD</strong>

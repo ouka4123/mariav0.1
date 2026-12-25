@@ -149,8 +149,8 @@
                 </div>
 
                 <div class="qi-counts">
-                    <span><strong>{{ draft.variation_count }}</strong> variation{{ draft.variation_count|pluralize }}</span>
-                    <span><strong>{{ draft.piece_count }}</strong> piece{{ draft.piece_count|pluralize }}</span>
+                    <span><strong>{{ draft.variation_count }}</strong> {% if draft.variation_count == 1 %}variation{% else %}variations{% endif %}</span>
+                    <span><strong>{{ draft.piece_count }}</strong> {% if draft.piece_count == 1 %}piece{% else %}pieces{% endif %}</span>
                 </div>
 
                 <div class="qi-source">

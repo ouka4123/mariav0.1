@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     initToasts();
     initSkeletons();
     initQuickAdd();
+    initOnceForms();
     initWhatsAppFab();
     initDealsCarousel();
     initSeeMore();
@@ -152,6 +153,36 @@ function updateCartIndicators(count) {
             stickyBar.classList.add("d-none");
         }
     }
+}
+
+// Prevent double-click/Enter double submits on checkout-style forms.
+// Server-side idempotency (Quick Order tokens) is the real guarantee; this
+// only gives instant feedback and avoids the duplicate request.
+function initOnceForms() {
+    document.addEventListener("submit", function (event) {
+        var form = event.target.closest("form[data-qm-once]");
+        if (!form) return;
+        if (form.dataset.qmSubmitting === "1") {
+            event.preventDefault();
+            return;
+        }
+        form.dataset.qmSubmitting = "1";
+        window.setTimeout(function () {
+            form.querySelectorAll("button[type='submit'], input[type='submit']").forEach(function (btn) {
+                btn.disabled = true;
+            });
+        }, 0);
+    });
+
+    // Restoring from bfcache (Back button) should re-enable the form.
+    window.addEventListener("pageshow", function () {
+        document.querySelectorAll("form[data-qm-once]").forEach(function (form) {
+            delete form.dataset.qmSubmitting;
+            form.querySelectorAll("button[type='submit'], input[type='submit']").forEach(function (btn) {
+                btn.disabled = false;
+            });
+        });
+    });
 }
 
 function initQuickAdd() {

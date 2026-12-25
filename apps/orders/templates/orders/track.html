@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load core_tags %}
+
+{% block title %}{{ 'Track your order'|tr }} — Maira Bijouterie{% endblock %}
+{% block main_classes %}container my-4{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="section-title mb-2">{{ 'Track your order'|tr }}</h1>
+        <p class="text-muted">{{ 'Enter your order number and the phone number you used.'|tr }}</p>
+        <form method="post" class="qm-card p-3 mb-3">
+            {% csrf_token %}
+            <label class="qm-label" for="track-number">{{ 'Order number'|tr }}</label>
+            <input class="form-control qm-input mb-2" id="track-number" name="order_number" dir="ltr" placeholder="MB-2026-000001" value="{{ number }}" required>
+            <label class="qm-label" for="track-phone">{{ 'Phone'|tr }}</label>
+            <input class="form-control qm-input qm-phone-input mb-3" id="track-phone" name="phone" type="tel" placeholder="06 12 34 56 78" value="{{ phone }}" required>
+            <button type="submit" class="btn btn-dark w-100 qm-cta-btn">{{ 'Track order'|tr }}</button>
+        </form>
+        {% if error %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endif %}
+        {% if order %}
+            <div class="qm-card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong dir="ltr">{{ order.order_number }}</strong>
+                    <span class="badge bg-dark">{{ order.get_status_display|tr }}</span>
+                </div>
+                <ul class="list-unstyled small">
+                    {% for item in order.items.all %}
+                        <li>{{ item.quantity }} × {{ item.product_name }}{% if item.variant_label %} ({{ item.variant_label }}){% endif %}</li>
+                    {% endfor %}
+                </ul>
+                <div class="d-flex justify-content-between fw-bold"><span>{{ 'Total'|tr }}</span><span>{{ order.total|floatformat:2 }} MAD</span></div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

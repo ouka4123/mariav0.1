@@ -7,6 +7,50 @@ from apps.core.templatetags.core_tags import active_nav, multiply, status_badge_
 from apps.core.whatsapp import build_whatsapp_url, normalize_whatsapp_number
 
 
+class PhoneValidationTests(TestCase):
+    def test_normalize_phone_strips_formatting(self):
+        from apps.core.phone import normalize_phone
+
+        self.assertEqual(normalize_phone("06 12-34-56-78"), "0612345678")
+        self.assertEqual(normalize_phone("00212 6 12 34 56 78"), "+212612345678")
+        self.assertEqual(normalize_phone("(212) 612.345.678"), "212612345678")
+
+    def test_valid_moroccan_and_international_numbers(self):
+        from apps.core.phone import is_valid_phone
+
+        valid = [
+            "0612345678",
+            "06 12-34-56-78",
+            "0708054974",
+            "+212612345678",
+            "+212 6 12 34 56 78",
+            "00212612345678",
+            "+33612345678",
+            "12345678",
+            "+123456789012345",
+        ]
+        for number in valid:
+            with self.subTest(number=number):
+                self.assertTrue(is_valid_phone(number))
+
+    def test_rejects_junk_and_out_of_range_numbers(self):
+        from apps.core.phone import is_valid_phone
+
+        invalid = ["", "abc", "1234", "1234567", "+1234567890123456", "06123456789a", "00"]
+        for number in invalid:
+            with self.subTest(number=number):
+                self.assertFalse(is_valid_phone(number))
+
+    def test_validate_phone_raises_validation_error(self):
+        from django.core.exceptions import ValidationError
+
+        from apps.core.phone import validate_phone
+
+        validate_phone("06 12 34 56 78")
+        with self.assertRaises(ValidationError):
+            validate_phone("abc")
+
+
 class WhatsAppNumberTests(TestCase):
     """The shared number normaliser and URL builder used by every surface."""
 

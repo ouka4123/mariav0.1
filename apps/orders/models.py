@@ -14,6 +14,7 @@ from django.urls import reverse
 from django.utils.translation import get_language
 
 from apps.core.models import TimeStampedModel
+from apps.core.translation import translate
 from apps.core.whatsapp import build_whatsapp_url
 from apps.products.models import Product, ProductVariant
 
@@ -65,6 +66,14 @@ class Order(TimeStampedModel):
     discount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"))
     shipping = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"))
     total = models.DecimalField(max_digits=10, decimal_places=2)
+    # Set once when a cancellation puts the purchased quantities back on the
+    # shelf. While true, the order can never be moved out of "cancelled".
+    stock_restored = models.BooleanField(default=False, editable=False)
+    # One-time idempotency key for the Quick Order (quick-buy) form so a
+    # repeated POST returns the original order instead of creating a second.
+    quick_token = models.CharField(
+        max_length=64, unique=True, null=True, blank=True, editable=False
+    )
     coupon = models.ForeignKey(
         "cart.Coupon",
         on_delete=models.SET_NULL,
@@ -92,6 +101,12 @@ class Order(TimeStampedModel):
                 with transaction.atomic():
                     return super().save(*args, **kwargs)
             except IntegrityError as exc:
+                # A duplicate quick_token means another submit won the race;
+                # do not burn retries on a token that will never become unique.
+                if self.quick_token and Order.objects.filter(
+                    quick_token=self.quick_token
+                ).exists():
+                    raise
                 last_error = exc
                 self.pk = None
                 self.order_number = ""
@@ -154,6 +169,13 @@ class Order(TimeStampedModel):
             ]
         )
         return "\n".join(lines)
+
+    def customer_whatsapp_link(self):
+        """Chat with the buyer, used by the seller dashboard."""
+        message = translate(
+            "Hello {name}, this is Maira Bijouterie about your order {number} ({total} MAD)."
+        ).format(name=self.full_name, number=self.order_number, total=f"{self.total:.2f}")
+        return build_whatsapp_url(self.phone, message)
 
     def whatsapp_link(self, language=None):
         """Click-to-chat link for this order (empty when the number is unusable)."""

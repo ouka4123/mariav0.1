@@ -70,7 +70,7 @@
         {% if product.stainless_steel %}<span class="qm-pill qm-pill-gold">{{ 'Stainless Steel'|tr }}</span>{% endif %}
     </div>
 
-    {# Add to Cart & Fast Command Form #}
+    {# Add to Cart & Buy Now (Quick Order) Form #}
     <form method="post" action="{% url 'cart:add' %}" id="add-to-cart-form">
         {% csrf_token %}
         <input type="hidden" name="product_id" value="{{ product.id }}">
@@ -92,7 +92,7 @@
         <div class="d-grid gap-2">
             {% if product.in_stock %}
                 <button type="submit" formaction="{% url 'orders:quick_buy' product.id %}" class="btn btn-dark qm-cta-btn d-flex align-items-center justify-content-center">
-                    ⚡ {{ 'Fast Command'|tr }} — {{ product.current_price|floatformat:0 }} MAD
+                    {{ 'Buy now'|tr }} — {{ product.current_price|floatformat:0 }} MAD
                 </button>
             {% endif %}
             <button type="submit" class="btn btn-outline-dark qm-cta-btn" {% if not product.in_stock %}disabled{% endif %}>

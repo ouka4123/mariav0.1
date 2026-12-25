@@ -76,5 +76,5 @@ def staff_metrics():
         "low_stock_variants": low_stock_variants,
         "low_stock_threshold": LOW_STOCK_THRESHOLD,
         "new_customers": User.objects.filter(date_joined__gte=since).count(),
-        "latest_orders": Order.objects.order_by("-created_at")[:10],
+        "latest_orders": Order.objects.prefetch_related("items").order_by("-created_at")[:10],
     }

@@ -1,6 +1,8 @@
 {% extends "admin/base_site.html" %}
 {% load i18n static core_tags %}
 
+{% block content_title %}{% endblock %}
+
 {% block extrastyle %}
 {{ block.super }}
 <style>
@@ -130,10 +132,6 @@
 
   {# Two column layout: app list + recent actions #}
   <div class="dashboard-layout">
-    <div>
-      <p class="section-label">{{ 'All Applications'|tr }}</p>
-      {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
-    </div>
     <div>
       <p class="section-label">{{ 'Recent Actions'|tr }}</p>
       <div class="dashboard-card" id="recent-actions-module">
