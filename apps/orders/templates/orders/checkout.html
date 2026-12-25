@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% load static core_tags %}
 
-{% block title %}Fast Command — Maira Bijouterie{% endblock %}
+{% block title %}Quick Order — Maira Bijouterie{% endblock %}
+
+{% block body_class %}qm-checkout{% endblock %}
 
 {% block main_classes %}container px-3 my-3{% endblock %}
 
@@ -9,7 +11,7 @@
 <div class="qm-page-header d-flex align-items-center justify-content-between mb-3">
     <div>
         <span class="qm-eyebrow">{{ 'Express Order'|tr }}</span>
-        <h1 class="qm-page-title mb-0">{{ 'Fast Command'|tr }}</h1>
+        <h1 class="qm-page-title mb-0">{{ 'Quick Order'|tr }}</h1>
     </div>
     <span class="qm-pill qm-pill-gold">⚡ {{ '10s Checkout'|tr }}</span>
 </div>
@@ -79,10 +81,11 @@
 </aside>
 
 <div class="qm-checkout-main">
-{# Fast Command Form #}
-<form method="post" novalidate class="qm-checkout-form">
+{# Quick Order Form #}
+<form method="post" novalidate class="qm-checkout-form" data-qm-once>
     {% csrf_token %}
     {% if quick_product %}
+        <input type="hidden" name="quick_token" value="{{ quick_token }}">
         <input type="hidden" name="quantity" value="{{ quick_quantity }}">
         {% if quick_variant and quick_variant.color_id %}<input type="hidden" name="color" value="{{ quick_variant.color_id }}">{% endif %}
         {% if quick_variant and quick_variant.size_id %}<input type="hidden" name="size" value="{{ quick_variant.size_id }}">{% endif %}
@@ -152,7 +155,7 @@
     </div>
 
     <button type="submit" class="btn btn-dark w-100 qm-cta-btn">
-        {{ 'Confirm Command'|tr }} — {{ total|floatformat:2 }} MAD
+        {{ 'Confirm Quick Order'|tr }} — {{ total|floatformat:2 }} MAD
     </button>
     <p class="text-center text-muted mt-2 mb-4" style="font-size: 0.72rem;">
         {{ 'No account needed'|tr }} · {{ 'Cash on Delivery'|tr }} · {{ 'Fast Morocco shipping'|tr }}

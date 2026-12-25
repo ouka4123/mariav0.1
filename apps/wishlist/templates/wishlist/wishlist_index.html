@@ -18,7 +18,7 @@
     <h1 class="section-title mb-0" style="font-size: 2rem;">{{ 'My Wishlist'|tr }}</h1>
     {% if items %}
         <span class="badge px-3 py-2" style="background: rgba(212,175,55,0.15); color: var(--maira-accent); font-family: var(--maira-sans); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; border-radius: 2rem;">
-            {{ items|length }} item{{ items|length|pluralize }}
+            {{ items|length }} {% if items|length == 1 %}{{ 'item'|tr }}{% else %}{{ 'items'|tr }}{% endif %}
         </span>
     {% endif %}
 </div>

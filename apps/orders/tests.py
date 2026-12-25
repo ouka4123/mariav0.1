@@ -1,6 +1,9 @@
 """Tests for the orders app: model, checkout flow and guest blocking."""
+import re
 from decimal import Decimal
+from unittest.mock import patch
 
+from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
 
@@ -10,7 +13,7 @@ from apps.cart.services import add_item, get_or_create_cart
 from apps.products.models import Brand, Category, Material, Product
 
 from .models import Order, OrderItem, OrderStatus, PaymentMethod
-from .services import place_order
+from .services import cancel_order, place_order, place_quick_order, set_order_status
 
 
 class OrderTestMixin:
@@ -115,7 +118,7 @@ class OrderModelTests(OrderTestMixin, TestCase):
 
 
 class CheckoutViewTests(OrderTestMixin, TestCase):
-    def test_guest_can_place_fast_command_from_cart(self):
+    def test_guest_can_place_quick_order_from_cart(self):
         self.client.logout()
         self.client.post(
             reverse("cart:add"),
@@ -281,14 +284,76 @@ class CheckoutViewTests(OrderTestMixin, TestCase):
         self.assertEqual(response.status_code, 404)
 
 
-class OrderAdminTests(TestCase):
+class OrderAdminTests(OrderTestMixin, TestCase):
     """Admin change pages must render, incl. the empty inline row."""
 
     def setUp(self):
+        super().setUp()
         self.superuser = User.objects.create_superuser(
             email="admin@maira.ma", password="AdminPass123!"
         )
         self.client.force_login(self.superuser)
+
+    def _admin_order_data(self, order, status):
+        return {
+            "user": order.user_id or "",
+            "status": status,
+            "payment_method": order.payment_method,
+            "full_name": order.full_name,
+            "phone": order.phone,
+            "address": order.address,
+            "city": order.city,
+            "postal_code": order.postal_code,
+            "coupon_code": order.coupon_code,
+            "notes": order.notes,
+            "items-TOTAL_FORMS": "0",
+            "items-INITIAL_FORMS": "0",
+            "items-MIN_NUM_FORMS": "0",
+            "items-MAX_NUM_FORMS": "1000",
+            "_save": "Save",
+        }
+
+    def test_admin_cancel_restores_stock_and_blocks_uncancel(self):
+        order = Order.objects.create(
+            user=self.user,
+            full_name="Jane",
+            phone="0612345678",
+            address="X",
+            city="Casablanca",
+            payment_method=PaymentMethod.CASH_ON_DELIVERY,
+            subtotal=Decimal("200.00"),
+            total=Decimal("230.00"),
+        )
+        OrderItem.objects.create(
+            order=order,
+            product=self.product,
+            product_name=self.product.name,
+            sku=self.product.sku,
+            unit_price=Decimal("100.00"),
+            quantity=2,
+        )
+        Product.objects.filter(pk=self.product.pk).update(quantity=8)
+        url = f"/admin/orders/order/{order.pk}/change/"
+
+        response = self.client.post(
+            url, self._admin_order_data(order, OrderStatus.CANCELLED)
+        )
+        self.assertEqual(response.status_code, 302)
+        order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(order.status, OrderStatus.CANCELLED)
+        self.assertTrue(order.stock_restored)
+        self.assertEqual(self.product.quantity, 10)
+
+        # Trying to move it back must be refused and keep the stock intact.
+        response = self.client.post(
+            url, self._admin_order_data(order, OrderStatus.PROCESSING), follow=True
+        )
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(order.status, OrderStatus.CANCELLED)
+        self.assertEqual(self.product.quantity, 10)
 
     def test_order_change_page_renders(self):
         order = Order.objects.create(
@@ -341,3 +406,229 @@ class PlaceOrderServiceTests(OrderTestMixin, TestCase):
         )
         variant.refresh_from_db()
         self.assertEqual(variant.stock, 2)
+
+
+class CheckoutHardeningTests(OrderTestMixin, TestCase):
+    def test_checkout_rejects_invalid_phone(self):
+        self._add(self.product, 1)
+        response = self.client.post(
+            reverse("orders:checkout"), self._checkout_data(phone="abc")
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enter a valid phone number.")
+        self.assertFalse(Order.objects.exists())
+
+    def test_checkout_normalizes_moroccan_phone(self):
+        self._add(self.product, 1)
+        response = self.client.post(
+            reverse("orders:checkout"), self._checkout_data(phone="06 12-34-56-78")
+        )
+        order = Order.objects.get()
+        self.assertRedirects(response, order.get_absolute_url())
+        self.assertEqual(order.phone, "0612345678")
+
+    def test_checkout_accepts_international_phone(self):
+        self._add(self.product, 1)
+        response = self.client.post(
+            reverse("orders:checkout"),
+            self._checkout_data(phone="+33 6 12 34 56 78"),
+        )
+        order = Order.objects.get()
+        self.assertRedirects(response, order.get_absolute_url())
+        self.assertEqual(order.phone, "+33612345678")
+
+    def test_checkout_page_is_marked_and_guards_double_submit(self):
+        self._add(self.product, 1)
+        response = self.client.get(reverse("orders:checkout"))
+        self.assertContains(response, "qm-checkout")
+        self.assertContains(response, "data-qm-once")
+        self.assertContains(response, 'dir="ltr"')
+
+    def test_quick_buy_token_makes_repeated_post_idempotent(self):
+        self.client.logout()
+        url = reverse("orders:quick_buy", args=[self.product.id])
+        get_response = self.client.get(url)
+        self.assertEqual(get_response.status_code, 200)
+        match = re.search(
+            r'name="quick_token" value="([^"]+)"', get_response.content.decode()
+        )
+        self.assertIsNotNone(match)
+        token = match.group(1)
+        data = self._checkout_data(quantity=2, quick_token=token)
+
+        first = self.client.post(url, data)
+        order = Order.objects.get()
+        self.assertRedirects(first, order.get_absolute_url())
+        self.assertEqual(order.quick_token, token)
+        self.assertEqual(order.items.get().quantity, 2)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 8)
+
+        # Same browser / same token: return the original order.
+        second = self.client.post(url, data)
+        self.assertRedirects(second, order.get_absolute_url())
+        self.assertEqual(Order.objects.count(), 1)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 8)
+
+        # A brand-new session replaying the same token also returns it
+        # (the unique quick_token is the cross-session backstop).
+        other_client = self.client_class()
+        third = other_client.post(url, data)
+        self.assertRedirects(third, order.get_absolute_url())
+        self.assertEqual(Order.objects.count(), 1)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 8)
+
+    def test_quick_order_ignores_junk_or_oversized_token(self):
+        self.client.logout()
+        url = reverse("orders:quick_buy", args=[self.product.id])
+        for token in ("x" * 100, "short", "bad token with spaces", "abc<script>"):
+            with self.subTest(token=token):
+                response = self.client.post(
+                    url, self._checkout_data(quick_token=token)
+                )
+                self.assertEqual(response.status_code, 302)
+        self.assertEqual(Order.objects.count(), 4)
+        self.assertFalse(Order.objects.exclude(quick_token__isnull=True).exists())
+
+    def test_duplicate_quick_token_rolls_back_order_and_stock(self):
+        from django.db import IntegrityError
+
+        token = "dup-token-1234567890"
+        existing = Order.objects.create(
+            user=self.user,
+            full_name="Jane Customer",
+            phone="0612345678",
+            address="X",
+            city="Casablanca",
+            payment_method=PaymentMethod.CASH_ON_DELIVERY,
+            subtotal=Decimal("100.00"),
+            total=Decimal("130.00"),
+            quick_token=token,
+        )
+        with self.assertRaises(IntegrityError):
+            place_quick_order(
+                self.user,
+                self.product,
+                full_name="Jane Customer",
+                phone="0612345678",
+                address="X",
+                city="Casablanca",
+                payment_method=PaymentMethod.CASH_ON_DELIVERY,
+                quick_token=token,
+            )
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertEqual(Order.objects.get().pk, existing.pk)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 10)
+
+    @patch("apps.orders.notifications.send_message")
+    def test_new_order_sends_email_and_telegram_alerts(self, send_message):
+        mail.outbox = []
+        self._add(self.product, 1)
+        with self.settings(
+            ORDER_NOTIFICATION_EMAILS=["owner@maira.ma"],
+            TELEGRAM_OWNER_CHAT_ID="777",
+            TELEGRAM_BOT_TOKEN="test-token",
+        ):
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.client.post(
+                    reverse("orders:checkout"), self._checkout_data()
+                )
+        order = Order.objects.get()
+        self.assertRedirects(response, order.get_absolute_url())
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["owner@maira.ma"])
+        self.assertIn(order.order_number, message.subject)
+        self.assertIn("Jane Customer", message.body)
+        self.assertIn(order.items.get().product_name, message.body)
+
+        send_message.assert_called_once()
+        chat_id, text = send_message.call_args[0]
+        self.assertEqual(chat_id, 777)
+        self.assertIn(order.order_number, text)
+        self.assertIn("Jane Customer", text)
+
+    @patch("apps.orders.notifications.send_message", side_effect=RuntimeError("telegram down"))
+    @patch("apps.orders.notifications.send_mail", side_effect=RuntimeError("smtp down"))
+    def test_notification_failures_never_break_checkout(self, send_mail, send_message):
+        self._add(self.product, 1)
+        with self.settings(
+            ORDER_NOTIFICATION_EMAILS=["owner@maira.ma"],
+            TELEGRAM_OWNER_CHAT_ID="777",
+        ):
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.client.post(
+                    reverse("orders:checkout"), self._checkout_data()
+                )
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertRedirects(response, Order.objects.get().get_absolute_url())
+        send_mail.assert_called_once()
+        send_message.assert_called_once()
+
+
+class OrderStatusServiceTests(OrderTestMixin, TestCase):
+    def _place_cart_order(self, quantity=3):
+        self._add(self.product, quantity)
+        self.client.post(reverse("orders:checkout"), self._checkout_data())
+        return Order.objects.get()
+
+    def test_cancel_restores_stock_once_and_blocks_reactivation(self):
+        order = self._place_cart_order(quantity=3)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 7)
+
+        cancelled = set_order_status(order, OrderStatus.CANCELLED)
+        self.assertEqual(cancelled.status, OrderStatus.CANCELLED)
+        self.assertTrue(cancelled.stock_restored)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 10)
+
+        # Idempotent: a second cancel does not add the stock again.
+        cancel_order(order)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 10)
+
+        # Once stock was restored, un-cancelling is blocked.
+        with self.assertRaisesMessage(ValueError, "cannot be reactivated"):
+            set_order_status(order, OrderStatus.PROCESSING)
+        order.refresh_from_db()
+        self.assertEqual(order.status, OrderStatus.CANCELLED)
+
+    def test_cancel_restores_variant_stock(self):
+        from apps.products.models import Color, Size
+
+        color = Color.objects.create(name="Gold")
+        size = Size.objects.create(name="M")
+        product = self._make_product("Varied", price=50, quantity=0)
+        variant = product.variants.create(color=color, size=size, stock=2)
+        order = Order.objects.create(
+            user=self.user,
+            full_name="Jane",
+            phone="0612345678",
+            address="X",
+            city="Casablanca",
+            payment_method=PaymentMethod.CASH_ON_DELIVERY,
+            subtotal=Decimal("100.00"),
+            total=Decimal("130.00"),
+        )
+        OrderItem.objects.create(
+            order=order,
+            product=product,
+            variant=variant,
+            product_name=product.name,
+            sku=product.sku,
+            unit_price=Decimal("50.00"),
+            quantity=2,
+        )
+        set_order_status(order, OrderStatus.CANCELLED)
+        variant.refresh_from_db()
+        self.assertEqual(variant.stock, 4)
+
+    def test_invalid_status_raises(self):
+        order = self._place_cart_order(quantity=1)
+        with self.assertRaisesMessage(ValueError, "Invalid order status."):
+            set_order_status(order, "bogus")

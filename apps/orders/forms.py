@@ -1,6 +1,7 @@
 """Forms for the orders app: checkout shipping + payment details."""
 from django import forms
 
+from apps.core.phone import normalize_phone, validate_phone
 from apps.core.translation import translate
 
 from .models import PaymentMethod
@@ -21,12 +22,14 @@ class CheckoutForm(forms.Form):
     )
     phone = forms.CharField(
         max_length=20,
+        validators=[validate_phone],
         widget=forms.TextInput(
             attrs={
-                "class": "form-control qm-input",
+                "class": "form-control qm-input qm-phone-input",
                 "placeholder": "06 12 34 56 78",
                 "inputmode": "tel",
                 "autocomplete": "tel",
+                "dir": "ltr",
             }
         ),
     )
@@ -76,6 +79,11 @@ class CheckoutForm(forms.Form):
             }
         ),
     )
+
+    def clean_phone(self):
+        phone = normalize_phone(self.cleaned_data.get("phone"))
+        validate_phone(phone)
+        return phone
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

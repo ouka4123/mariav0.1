@@ -63,9 +63,9 @@ Usage: {% include "products/includes/product_card.html" with product=product %}
 
             {% if product.in_stock %}
                 {% if product.variant_count %}
-                    <a href="{{ product.get_absolute_url }}" class="qm-btn-order" title="{{ 'Choose options'|tr }}" aria-label="{{ 'Choose options for'|tr }} {{ product.name }}">⚡</a>
+                    <a href="{{ product.get_absolute_url }}" class="qm-btn-order" title="{{ 'Choose options'|tr }}" aria-label="{{ 'Choose options for'|tr }} {{ product.name }}">{{ 'Buy now'|tr }}</a>
                 {% else %}
-                    <a href="{% url 'orders:quick_buy' product.id %}" class="qm-btn-order" title="Fast Command" aria-label="Fast Command {{ product.name }}">⚡</a>
+                    <a href="{% url 'orders:quick_buy' product.id %}" class="qm-btn-order" title="{{ 'Buy now'|tr }}" aria-label="{{ 'Buy now'|tr }} {{ product.name }}">{{ 'Buy now'|tr }}</a>
                 {% endif %}
             {% endif %}
         </div>

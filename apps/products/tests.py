@@ -168,6 +168,31 @@ class ProductListViewTests(TestCase):
         self.assertContains(response, "Pricey Ring")
         self.assertNotContains(response, "Cheap Ring")
 
+    def test_invalid_price_filters_are_ignored(self):
+        self._make_product(name="Ring")
+        bad_values = [
+            {"min_price": "abc"},
+            {"max_price": "abc"},
+            {"min_price": "NaN"},
+            {"max_price": "Infinity"},
+            {"min_price": "-5"},
+            {"max_price": "12.3.4"},
+            {"min_price": "--"},
+        ]
+        for params in bad_values:
+            with self.subTest(params=params):
+                response = self.client.get(reverse("products:list"), params)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "Ring")
+
+    def test_product_card_and_detail_use_buy_now_cta(self):
+        product = self._make_product(name="Ring")
+        list_response = self.client.get(reverse("products:list"))
+        self.assertContains(list_response, "Buy now")
+        self.assertContains(list_response, 'title="Buy now"')
+        detail_response = self.client.get(product.get_absolute_url())
+        self.assertContains(detail_response, "Buy now")
+
     def test_filter_by_color_variant(self):
         product = self._make_product(name="Colored Ring")
         ProductVariant.objects.create(product=product, color=self.color, size=self.size, stock=2)
@@ -209,7 +234,7 @@ class ProductDetailViewTests(TestCase):
         self.assertContains(response, "variant-color")
         self.assertContains(response, "Colour")
 
-    def test_fast_command_posts_selected_variant_to_quick_buy(self):
+    def test_quick_order_posts_selected_variant_to_quick_buy(self):
         product = Product.objects.create(
             name="Fast Ring",
             category=self.category,

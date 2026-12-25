@@ -116,6 +116,21 @@ class CustomerDashboardTests(DashboardTestMixin, TestCase):
         )
         self.assertEqual(response.status_code, 404)
 
+    def test_order_list_has_tappable_phone_and_whatsapp_actions(self):
+        order = self._make_order(self.user)
+        response = self.client.get(reverse("dashboard:orders"))
+        self.assertContains(response, f'href="tel:{order.phone}"')
+        self.assertContains(response, f'href="{order.whatsapp_link()}"')
+        self.assertContains(response, "wa.me/")
+
+    def test_order_detail_has_tappable_phone_and_whatsapp_actions(self):
+        order = self._make_order(self.user)
+        response = self.client.get(
+            reverse("dashboard:order_detail", args=[order.pk])
+        )
+        self.assertContains(response, f'href="tel:{order.phone}"')
+        self.assertContains(response, f'href="{order.whatsapp_link()}"')
+
 
 class StaffDashboardTests(DashboardTestMixin, TestCase):
     def setUp(self):
@@ -267,3 +282,42 @@ class ManagerQuickToolsTests(DashboardTestMixin, TestCase):
         self.assertRedirects(response, reverse("dashboard:admin"))
         order.refresh_from_db()
         self.assertEqual(order.status, OrderStatus.DELIVERED)
+
+    def test_quick_order_cancel_restores_stock_once_and_blocks_reactivation(self):
+        self.client.force_login(self.staff)
+        order = self._make_order(self.user, quantity=2)
+        # Simulate the stock having been decremented when the order was placed.
+        self.product.quantity = 8
+        self.product.save(update_fields=("quantity",))
+
+        response = self.client.post(
+            reverse("dashboard:quick_order_status", args=[order.pk]),
+            {"status": OrderStatus.CANCELLED},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(order.status, OrderStatus.CANCELLED)
+        self.assertTrue(order.stock_restored)
+        self.assertEqual(self.product.quantity, 10)
+
+        # Cancelling again must not add the stock a second time.
+        self.client.post(
+            reverse("dashboard:quick_order_status", args=[order.pk]),
+            {"status": OrderStatus.CANCELLED},
+        )
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 10)
+
+        # Once stock was restored the order cannot be moved back.
+        response = self.client.post(
+            reverse("dashboard:quick_order_status", args=[order.pk]),
+            {"status": OrderStatus.PROCESSING},
+            follow=True,
+        )
+        self.assertContains(response, "cannot be reactivated")
+        order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(order.status, OrderStatus.CANCELLED)
+        self.assertEqual(self.product.quantity, 10)

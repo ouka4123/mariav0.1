@@ -23,7 +23,7 @@
             {% endif %}
         </h1>
     </div>
-    <span class="qm-pill qm-pill-gold">{{ products.paginator.count }} item{{ products.paginator.count|pluralize }}</span>
+    <span class="qm-pill qm-pill-gold">{{ paginator.count }} {% if paginator.count == 1 %}{{ 'item'|tr }}{% else %}{{ 'items'|tr }}{% endif %}</span>
 </div>
 
 <form method="get" action="{% url 'products:list' %}" class="qm-search-bar qm-catalog-search mb-2">

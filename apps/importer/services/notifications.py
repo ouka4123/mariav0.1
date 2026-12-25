@@ -64,7 +64,20 @@ def notify_processing_complete(message, drafts):
     url = _dashboard_url()
     if url:
         text += f"\nDashboard: {url}"
-    return _send(message, text)
+    sent = _send(message, text)
+    if sent:
+        _send_follow_ups(message, drafts[:8])
+    return sent
+
+
+def _send_follow_ups(message, drafts):
+    from .assistant import follow_up
+
+    for draft in drafts:
+        try:
+            follow_up(_owner_chat(message), draft)
+        except Exception as exc:
+            logger.warning("Could not send draft buttons: %s", exc)
 
 
 def notify_published(draft, product):

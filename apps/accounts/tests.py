@@ -160,6 +160,38 @@ class ProfileViewTests(TestCase):
         self.assertEqual(profile.phone, "0600000000")
         self.assertEqual(profile.city, "Casablanca")
 
+    def _profile_post(self, **overrides):
+        data = {
+            "first_name": "Yasmine",
+            "last_name": "Bennani",
+            "phone": "0600000000",
+            "address": "12 Rue Hassan II",
+            "city": "Casablanca",
+            "postal_code": "20000",
+        }
+        data.update(overrides)
+        return self.client.post(reverse("accounts:profile"), data)
+
+    def test_profile_normalizes_phone(self):
+        self.client.force_login(self.user)
+        response = self._profile_post(phone="06 12-34-56-78")
+        self.assertEqual(response.status_code, 302)
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.phone, "0612345678")
+
+    def test_profile_rejects_invalid_phone(self):
+        self.client.force_login(self.user)
+        response = self._profile_post(phone="abc")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enter a valid phone number.")
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.phone, "")
+
+    def test_profile_phone_input_is_ltr(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("accounts:profile"))
+        self.assertContains(response, 'dir="ltr"')
+
 
 class GoogleOAuthTests(TestCase):
     def test_google_login_redirects_without_client_id(self):
@@ -182,4 +214,104 @@ class GoogleOAuthTests(TestCase):
 
         response = self.client.get(reverse("accounts:google_callback"), {"code": "mock_code", "state": "wrong_state"})
         self.assertRedirects(response, reverse("accounts:login"))
+
+    def test_google_login_ignores_external_next(self):
+        with self.settings(GOOGLE_CLIENT_ID="mock-client-id.apps.googleusercontent.com"):
+            response = self.client.get(
+                reverse("accounts:google_login"), {"next": "https://evil.example/phish"}
+            )
+            self.assertEqual(response.status_code, 302)
+            self.assertNotIn("google_oauth_next", self.client.session)
+
+            response = self.client.get(
+                reverse("accounts:google_login"), {"next": "/cart/"}
+            )
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(self.client.session.get("google_oauth_next"), "/cart/")
+
+    def test_google_callback_never_redirects_to_external_next(self):
+        from unittest.mock import patch
+
+        session = self.client.session
+        session["google_oauth_state"] = "valid_state_token"
+        session["google_oauth_next"] = "https://evil.example/phish"
+        session.save()
+
+        class FakeResponse:
+            def __init__(self, payload):
+                self._payload = payload
+
+            def read(self):
+                return self._payload
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        payloads = [
+            b'{"access_token": "token-123"}',
+            b'{"email": "oauth.user@example.com", "verified_email": true, "given_name": "OAuth", "family_name": "User"}',
+        ]
+        with self.settings(
+            GOOGLE_CLIENT_ID="mock-client-id",
+            GOOGLE_CLIENT_SECRET="mock-secret",
+        ), patch(
+            "urllib.request.urlopen",
+            side_effect=[FakeResponse(payload) for payload in payloads],
+        ):
+            response = self.client.get(
+                reverse("accounts:google_callback"),
+                {"code": "mock_code", "state": "valid_state_token"},
+            )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("dashboard:home"))
+        self.assertNotIn("https://evil.example", response.url)
+        self.assertNotIn("google_oauth_next", self.client.session)
+        self.assertTrue(User.objects.filter(email="oauth.user@example.com").exists())
+
+
+class EnsureSuperuserCommandTests(TestCase):
+    def _run_with(self, email, password):
+        import os
+        from io import StringIO
+        from unittest.mock import patch
+
+        from django.core.management import call_command
+
+        out = StringIO()
+        with patch.dict(
+            os.environ,
+            {"DJANGO_SUPERUSER_EMAIL": email, "DJANGO_SUPERUSER_PASSWORD": password},
+            clear=False,
+        ):
+            call_command("ensure_superuser", stdout=out)
+        return out.getvalue()
+
+    def test_noop_when_env_empty(self):
+        output = self._run_with("", "")
+        self.assertIn("Skipping", output)
+        self.assertFalse(User.objects.exists())
+
+    def test_creates_superuser_idempotently(self):
+        self._run_with("Boss@Example.com", "StrongPass123!")
+        self._run_with("Boss@Example.com", "StrongPass123!")
+        user = User.objects.get(email="boss@example.com")
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.is_active)
+        self.assertTrue(user.check_password("StrongPass123!"))
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_promotes_existing_user_without_resetting_password(self):
+        existing = User.objects.create_user(
+            email="regular@example.com", password="OldPass123!"
+        )
+        output = self._run_with("regular@example.com", "IgnoredPass123!")
+        existing.refresh_from_db()
+        self.assertTrue(existing.is_staff)
+        self.assertTrue(existing.is_superuser)
+        self.assertTrue(existing.check_password("OldPass123!"))
+        self.assertIn("Promoted", output)
 

@@ -1,14 +1,20 @@
 {% load i18n %}
 {% if available_apps %}
   {% for app in available_apps %}
-    <div class="maira-nav-app {% if app.app_url in request.path|urlencode %}active{% endif %}">
+    {% if app.app_label != "cart" and app.app_label != "auth" %}
+    <div data-app="{{ app.app_label }}" class="maira-nav-app {% if app.app_url in request.path|urlencode %}active{% endif %}">
       <a href="{{ app.app_url }}" class="maira-nav-app-title">{{ app.name }}</a>
       {% for model in app.models %}
+        {% if model.object_name != "Group" and model.object_name != "Cart" and model.object_name != "CartItem" and model.object_name != "OrderItem" %}
         <a href="{{ model.admin_url }}"
            class="maira-nav-model {% if model.admin_url in request.path|urlencode %}active{% endif %}">
           {{ model.name }}
         </a>
+        {% endif %}
       {% endfor %}
     </div>
+    {% elif app.app_label == "cart" %}
+      {% for model in app.models %}{% if model.object_name == "Coupon" %}<div class="maira-nav-app" data-app="cart"><a href="{{ model.admin_url }}" class="maira-nav-model">{{ model.name }}</a></div>{% endif %}{% endfor %}
+    {% endif %}
   {% endfor %}
 {% endif %}

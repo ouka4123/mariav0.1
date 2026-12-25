@@ -1,5 +1,7 @@
 """Admin for the orders app."""
-from django.contrib import admin
+from django.contrib import admin, messages
+
+from apps.orders.services import set_order_status
 
 from .models import Order, OrderItem
 
@@ -17,11 +19,11 @@ class OrderAdmin(admin.ModelAdmin):
     list_select_related = ("user",)
     list_display = (
         "order_number",
-        "user",
         "full_name",
-        "payment_method",
-        "status",
+        "phone",
+        "city",
         "total",
+        "status",
         "item_count",
         "created_at",
     )
@@ -42,9 +44,24 @@ class OrderAdmin(admin.ModelAdmin):
         "discount",
         "shipping",
         "total",
+        "stock_restored",
         "created_at",
         "updated_at",
     )
+
+    def save_model(self, request, obj, form, change):
+        """Route status edits through the stock-consistent status service."""
+        status_changed = change and "status" in (form.changed_data or [])
+        if status_changed:
+            try:
+                locked = set_order_status(obj.pk, obj.status)
+            except ValueError as exc:
+                messages.error(request, str(exc))
+                obj.status = Order.objects.get(pk=obj.pk).status
+            else:
+                obj.status = locked.status
+                obj.stock_restored = locked.stock_restored
+        super().save_model(request, obj, form, change)
     fieldsets = (
         (None, {"fields": ("order_number", "user", "status", "payment_method")}),
         (

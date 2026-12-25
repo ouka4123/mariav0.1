@@ -1,0 +1,150 @@
+/* Maira admin theme: cream-and-gold in light and dark. */
+html:root, html[data-theme="light"] {
+  --field: #fff; --thead: #fcf9f3;
+  --ink: #2b2620; --muted: #7b7266; --gold: #8a6d1d; --gold-soft: #f6ecce;
+  --cream: #faf6ee; --card: #fff; --line: #ece3d0; --radius: 16px;
+  --primary: var(--gold); --secondary: var(--ink); --accent: #d4af37;
+  --body-fg: var(--ink); --body-bg: var(--card); --body-quiet-color: var(--muted); --body-loud-color: var(--ink);
+  --link-fg: var(--gold); --link-hover-color: var(--ink); --link-selected-fg: var(--gold);
+  --hairline-color: var(--line); --border-color: #ddd2bb; --darkened-bg: #fcf9f3; --selected-bg: var(--gold-soft);
+  --selected-row: var(--gold-soft); --button-bg: var(--ink); --button-hover-bg: #4a4136; --button-fg: #fff;
+  --default-button-bg: var(--gold); --default-button-hover-bg: #6f5716; --error-fg: #b3261e;
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --radius: 16px; --field: #221e19; --thead: #27221c; color-scheme: dark;
+  --ink: #f2ead9; --muted: #b3a893; --gold: #e0be62; --gold-soft: #3a3120;
+  --cream: #16130f; --card: #1f1b16; --line: #38312a;
+  --primary: var(--gold); --secondary: var(--card); --accent: #d4af37;
+  --body-fg: var(--ink); --body-bg: var(--card); --body-quiet-color: var(--muted); --body-loud-color: var(--ink);
+  --link-fg: var(--gold); --link-hover-color: #f3d98e; --link-selected-fg: var(--gold);
+  --hairline-color: var(--line); --border-color: #4a4135; --darkened-bg: var(--thead); --selected-bg: var(--gold-soft);
+  --selected-row: var(--gold-soft); --button-bg: #4a4135; --button-hover-bg: #5c5142; --button-fg: #fff;
+  --default-button-bg: #8a6d1d; --default-button-hover-bg: #a07f24; --error-fg: #ff8f86;
+  --message-success-bg: #1f3a28; --message-warning-bg: #3d3318; --message-error-bg: #44201d;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-theme="dark"]) {
+  --radius: 16px; --field: #221e19; --thead: #27221c; color-scheme: dark;
+  --ink: #f2ead9; --muted: #b3a893; --gold: #e0be62; --gold-soft: #3a3120;
+  --cream: #16130f; --card: #1f1b16; --line: #38312a;
+  --primary: var(--gold); --secondary: var(--card); --accent: #d4af37;
+  --body-fg: var(--ink); --body-bg: var(--card); --body-quiet-color: var(--muted); --body-loud-color: var(--ink);
+  --link-fg: var(--gold); --link-hover-color: #f3d98e; --link-selected-fg: var(--gold);
+  --hairline-color: var(--line); --border-color: #4a4135; --darkened-bg: var(--thead); --selected-bg: var(--gold-soft);
+  --selected-row: var(--gold-soft); --button-bg: #4a4135; --button-hover-bg: #5c5142; --button-fg: #fff;
+  --default-button-bg: #8a6d1d; --default-button-hover-bg: #a07f24; --error-fg: #ff8f86;
+  --message-success-bg: #1f3a28; --message-warning-bg: #3d3318; --message-error-bg: #44201d;
+  }
+}
+body { background: var(--cream); color: var(--ink); font-family: "Plus Jakarta Sans", -apple-system, "Segoe UI", sans-serif; font-size: 14px; }
+.maira-theme-toggle { margin-inline-start: auto; }
+.maira-theme-toggle .theme-toggle { min-width: 44px; min-height: 44px; cursor: pointer; color: var(--gold); }
+
+/* Menu */
+#maira-sidebar { background: var(--card) !important; color: var(--ink); border-right: 1px solid var(--line); }
+#maira-brand { border-bottom: 1px solid var(--line); }
+#maira-brand h1 { color: var(--ink); font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; }
+#maira-brand span, #maira-user, #maira-user a, #logout-form button { color: var(--muted) !important; }
+#maira-user strong { color: var(--ink); }
+#maira-user { border-bottom: 1px solid var(--line); }
+#maira-nav { display: flex; flex-direction: column; padding: 12px; }
+#maira-nav > * { flex-shrink: 0; }
+.maira-nav-app { order: 9; margin-bottom: 10px; }
+.maira-nav-app[data-app="orders"] { order: 1; }
+.maira-nav-app[data-app="products"] { order: 2; }
+.maira-nav-app[data-app="packages"] { order: 3; }
+.maira-nav-app[data-app="cart"] { order: 4; }
+.maira-nav-app[data-app="reviews"] { order: 5; }
+.maira-nav-app[data-app="accounts"] { order: 6; }
+.maira-nav-app[data-app="importer"] { order: 7; }
+#maira-sidebar a.maira-nav-app-title { color: var(--muted); padding: 8px 12px 4px; }
+#maira-sidebar a.maira-nav-model { color: var(--ink); padding: 10px 12px; border-radius: 10px; border: 0; font-size: 14px; }
+#maira-sidebar a.maira-nav-model:hover, #maira-sidebar a.maira-nav-model.active { background: var(--gold-soft); color: var(--ink); }
+
+/* Page */
+#maira-main { background: var(--cream); }
+#maira-topbar { background: var(--cream); border-bottom: 1px solid var(--line); gap: 12px; justify-content: flex-start; }
+.maira-breadcrumbs, .maira-breadcrumbs div.breadcrumbs { background: none !important; color: var(--muted); padding: 0; margin: 0; }
+.maira-breadcrumbs a, .maira-breadcrumbs div.breadcrumbs a { color: var(--gold) !important; }
+div.breadcrumbs { background: none; color: var(--muted); }
+div.breadcrumbs a { color: var(--gold); }
+#content h1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 700; color: var(--ink); }
+
+/* Cards */
+.module, .inline-group .tabular, #changelist .changelist-form-container > div:first-child, #changelist-filter, .dashboard-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 4px 18px rgba(60,45,10,.05);
+}
+fieldset.module { padding: 6px 18px; margin-bottom: 18px; }
+.module h2, .module caption, #changelist-filter h2, .inline-group h2, fieldset.module h2, fieldset.module legend h2 {
+  background: none !important; color: var(--ink) !important; font-size: 15px; font-weight: 700; text-transform: none; letter-spacing: 0; padding: 12px 4px;
+}
+.form-row { border-bottom: 1px solid var(--line); padding: 14px 0; }
+.form-row:last-child { border-bottom: 0; }
+
+/* Inputs and buttons */
+input[type=text], input[type=password], input[type=email], input[type=number], input[type=url], input[type=search], select, textarea, .vTextField {
+  border: 1px solid var(--border-color); border-radius: 10px; padding: 9px 12px; min-height: 42px; background: var(--field); color: var(--ink); max-width: 100%; box-sizing: border-box;
+}
+select[multiple] { min-height: 130px; }
+input:focus, select:focus, textarea:focus { outline: 3px solid rgba(212,175,55,.35); border-color: var(--gold); }
+.button, input[type=submit], .submit-row input, a.button, .object-tools a, .submit-row a.deletelink { border-radius: 999px !important; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
+.object-tools a { background: var(--default-button-bg); color: #fff; }
+.submit-row { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); gap: 8px; position: sticky; bottom: 0; z-index: 5; padding: 12px; }
+
+/* Lists */
+#changelist .changelist-form-container { gap: 18px; }
+#changelist #toolbar { background: var(--card); border: 0; border-bottom: 1px solid var(--line); padding: 12px; }
+#changelist .actions { background: none; padding: 12px; }
+#result_list { width: 100%; }
+#result_list thead th, #result_list thead th .text a { background: var(--thead); color: var(--muted); }
+#result_list td, #result_list th { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+#result_list tbody tr:nth-child(n) { background: var(--card); }
+#result_list tbody tr:hover, #result_list tbody tr.selected { background: var(--gold-soft); }
+#changelist-filter { align-self: flex-start; padding: 0 6px 8px; }
+#changelist-filter a { border-radius: 8px; }
+.paginator { background: none; border: 0; }
+
+/* Home */
+.quick-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.quick-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 12px; font-size: 15px; color: var(--ink); background: var(--card); }
+.quick-card svg { width: 46px; height: 46px; padding: 11px; border-radius: 50%; background: var(--gold-soft); color: var(--gold); box-sizing: border-box; }
+.dashboard-layout { grid-template-columns: 1fr; max-width: 640px; }
+
+@media (max-width: 900px) {
+  #maira-content { padding: 16px 12px; }
+  .quick-grid { grid-template-columns: 1fr 1fr; }
+  /* each table row becomes a card */
+  #changelist .changelist-form-container > div:first-child { background: none; border: 0; box-shadow: none; }
+  #result_list, #result_list tbody, #result_list tr, #result_list td, #result_list tbody th { display: block; width: auto; }
+  #result_list thead { display: none; }
+  #result_list tbody tr { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; padding: 8px 14px; }
+  #result_list td, #result_list tbody th { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border: 0; text-align: end; }
+  #result_list td[data-label]::before, #result_list tbody th[data-label]::before { content: attr(data-label); color: var(--muted); font-weight: 500; text-align: start; }
+  #result_list td.action-checkbox { justify-content: flex-start; }
+}
+fieldset .fieldset-heading, fieldset .inline-heading, .module h2 { border: 0 !important; }
+#maira-menu-button { white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 900px) {
+  .form-row, .form-row > div, .form-row .flex-container { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .form-row .flex-container { flex-wrap: wrap; }
+  .aligned .form-row input:not([type=checkbox]):not([type=radio]):not([type=file]), .aligned .form-row textarea { width: 100% !important; min-width: 0; margin: 0; box-sizing: border-box; }
+  .aligned .form-row > div { width: 100%; }
+  #changelist .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; height: auto; }
+  #changelist .actions label { display: flex; flex: 1; min-width: 0; align-items: center; gap: 6px; }
+  #changelist .actions select { flex: 1; min-width: 0; margin: 0; }
+  #changelist-filter { width: 100%; margin: 12px 0 0; box-sizing: border-box; }
+  #changelist .changelist-form-container { flex-direction: column; }
+}
+@media (max-width: 900px) {
+  #changelist .actions { width: 100%; box-sizing: border-box; padding-inline: 8px; }
+  #changelist .actions label select { width: 100%; max-width: 100%; }
+  #changelist .actions label { flex: 1 1 0; }
+  #changelist .actions .button { flex-shrink: 0; margin: 0; }
+}
+
+#maira-menu-button { background: var(--button-bg); }
+body.admin-login-page { background: var(--cream) !important; }
+.admin-login-card { background: var(--card); }
+.messagelist li { color: var(--ink); }
+.button:not(.default), input[type=submit]:not(.default) { background: var(--button-bg); color: #fff; }

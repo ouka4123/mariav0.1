@@ -20,7 +20,8 @@ from ..models import (
 )
 from .ai_extractor import AIExtractionError, extract, is_configured
 from .duplicates import run_duplicate_checks
-from .mapping import build_drafts, fallback_draft, refresh_status, sync_detected_variations
+from . import learning
+from .mapping import build_drafts, compute_missing_fields, fallback_draft, refresh_status, sync_detected_variations
 from .media import (
     dedupe_assets,
     image_assets_for_ai,
@@ -381,6 +382,12 @@ def process_message(message):
                         error="AI extraction unavailable; manual review required.",
                     )
                 ]
+
+        # Words the seller taught us by correcting earlier drafts. Skipped for
+        # multi-product captions, where one text describes several items.
+        if len(drafts) == 1 and drafts[0].pk and learning.apply(drafts[0]):
+            drafts[0].missing_fields = compute_missing_fields(drafts[0])
+            drafts[0].save()
 
         for draft in drafts:
             run_duplicate_checks(draft)

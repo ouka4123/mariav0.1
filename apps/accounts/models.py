@@ -89,3 +89,14 @@ class Profile(TimeStampedModel):
 
     def __str__(self):
         return f"Profile of {self.user.email}"
+
+
+class FailedAttempt(models.Model):
+    """One wrong password or wrong order lookup, kept for a short time."""
+
+    ip = models.CharField(max_length=64)
+    key = models.CharField(max_length=200)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        indexes = [models.Index(fields=("ip", "key"))]

@@ -2,6 +2,7 @@
 <footer class="qm-footer mt-auto py-4 px-3 text-center">
     <div class="d-flex flex-wrap justify-content-center gap-3 mb-2 small text-uppercase">
         <a class="footer-link text-decoration-none" href="{% url 'home:about' %}">{{ 'About'|tr }}</a>
+        <a class="footer-link text-decoration-none" href="{% url 'orders:track' %}">{{ 'Track your order'|tr }}</a>
         <a class="footer-link text-decoration-none" href="{% url 'home:contact' %}">{{ 'Contact'|tr }}</a>
         <a class="footer-link text-decoration-none" href="{% url 'home:privacy' %}">{{ 'Privacy'|tr }}</a>
         <a class="footer-link text-decoration-none" href="{% url 'home:terms' %}">{{ 'Terms'|tr }}</a>
@@ -45,6 +46,7 @@
         <div class="qm-fd-col">
             <h3>Help</h3>
             <a href="{% url 'home:about' %}">About us</a>
+            <a href="{% url 'orders:track' %}">{{ 'Track your order'|tr }}</a>
             <a href="{% url 'home:contact' %}">Contact</a>
             <a href="{% url 'home:privacy' %}">Privacy policy</a>
             <a href="{% url 'home:terms' %}">Terms &amp; conditions</a>

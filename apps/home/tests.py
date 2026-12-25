@@ -41,7 +41,7 @@ class HomepageTests(HomeTestMixin, TestCase):
         response = self.client.get(reverse("home:index"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "QuickMarket")
-        self.assertContains(response, "Fast Command")
+        self.assertContains(response, "Quick Order")
 
     @override_settings(WHATSAPP_NUMBER="+212 6 12-34-56-78")
     def test_index_shows_sections(self):
