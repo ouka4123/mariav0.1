@@ -194,7 +194,7 @@ The webhook route is `/telegram/webhook/<TELEGRAM_WEBHOOK_SECRET>/`.
 |---|---|---|
 | `TELEGRAM_BOT_TOKEN` | none | Token from @BotFather. Empty disables the bot |
 | `TELEGRAM_OWNER_USER_IDS` | none | Comma-separated user IDs allowed to send posts |
-| `TELEGRAM_OWNER_CHAT_ID` | none | Private chat ID for owner notifications (optional) |
+| `TELEGRAM_OWNER_CHAT_ID` | none | Private chat ID allowed to send importer posts and receive owner notifications |
 | `TELEGRAM_MODE` | `polling` | `polling` or `webhook` |
 | `TELEGRAM_WEBHOOK_SECRET` | none | Required in webhook mode |
 | `GEMINI_API_KEY` | none | Enables AI extraction (optional) |

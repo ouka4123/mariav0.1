@@ -46,9 +46,11 @@ def is_authorized(parsed):
     if parsed.chat_type and parsed.chat_type != "private":
         return False
     owner_chat = owner_chat_id()
+    allowed = owner_user_ids()
+    if owner_chat is None and not allowed:
+        return False
     if owner_chat is not None and parsed.chat_id != owner_chat:
         return False
-    allowed = owner_user_ids()
     if allowed and parsed.sender_user_id not in allowed:
         return False
     return True

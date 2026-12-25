@@ -13,7 +13,7 @@ from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image, ImageDraw
@@ -36,7 +36,7 @@ from .models import (
     TelegramMessage,
 )
 from .services.duplicates import check_media_duplicates
-from .services.ingest import ingest_update
+from .services.ingest import ingest_update, is_authorized
 from .services.mapping import build_drafts, canonical_color, canonical_finish, canonical_material
 from .services.pricing import (
     calculate_selling_price,
@@ -174,6 +174,31 @@ class ImporterTestBase(TestCase):
             draft.main_media = asset
             draft.save()
         return draft
+
+
+class TelegramAuthorizationTests(SimpleTestCase):
+    def test_rejects_updates_when_no_owner_is_configured(self):
+        parsed = parse_update(telegram_update())
+        with override_settings(TELEGRAM_OWNER_USER_IDS=[], TELEGRAM_OWNER_CHAT_ID=""):
+            self.assertFalse(is_authorized(parsed))
+
+    def test_allows_configured_owner_user_id_without_chat_id(self):
+        parsed = parse_update(telegram_update())
+        with override_settings(TELEGRAM_OWNER_USER_IDS=[777], TELEGRAM_OWNER_CHAT_ID=""):
+            self.assertTrue(is_authorized(parsed))
+
+    def test_allows_configured_owner_chat_id_without_user_ids(self):
+        parsed = parse_update(telegram_update())
+        with override_settings(TELEGRAM_OWNER_USER_IDS=[], TELEGRAM_OWNER_CHAT_ID="555"):
+            self.assertTrue(is_authorized(parsed))
+
+    def test_rejects_invalid_owner_configuration(self):
+        parsed = parse_update(telegram_update())
+        with override_settings(
+            TELEGRAM_OWNER_USER_IDS=["not-a-user-id"],
+            TELEGRAM_OWNER_CHAT_ID="not-a-chat-id",
+        ):
+            self.assertFalse(is_authorized(parsed))
 
 
 class PricingTests(TestCase):
