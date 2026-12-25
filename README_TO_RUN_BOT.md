@@ -29,8 +29,9 @@ Rules for the values:
 
 - No quotes, no spaces around the values.
 - `TELEGRAM_BOT_TOKEN` must look like `digits:letters_and_numbers`.
-- Keep `TELEGRAM_OWNER_USER_IDS` filled. Without it, anyone who finds the bot
-  can feed it.
+- Configure at least one of `TELEGRAM_OWNER_USER_IDS` or
+  `TELEGRAM_OWNER_CHAT_ID`. If neither is valid, all importer updates are
+  rejected.
 - Without `GEMINI_API_KEY` the bot still works with the offline Arabic/French
   parser; the AI just adds better photo reading.
 

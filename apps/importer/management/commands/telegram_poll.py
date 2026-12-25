@@ -12,7 +12,7 @@ from apps.importer.models import (
     ImportStatus,
     JobStatus,
 )
-from apps.importer.services.ingest import ingest_update
+from apps.importer.services.ingest import ingest_update, owner_chat_id, owner_user_ids
 from apps.importer.services.jobs import run_due_jobs
 from apps.importer.services.telegram_client import (
     TelegramError,
@@ -136,14 +136,22 @@ class Command(BaseCommand):
             bot_label = "@" + (me.get("username") or "(no username)")
         except TelegramError:
             bot_label = "(token verified)"
-        owners = getattr(settings, "TELEGRAM_OWNER_USER_IDS", None) or []
+        owners = owner_user_ids()
+        owner_chat = owner_chat_id()
+        owner_label = ", ".join(str(owner) for owner in owners)
+        if not owner_label:
+            owner_label = (
+                f"private chat {owner_chat}"
+                if owner_chat is not None
+                else "not configured (all updates rejected)"
+            )
         ai_label = (
             getattr(settings, "GEMINI_MODEL", "Gemini")
             if is_configured()
             else "offline parser only (no GEMINI_API_KEY)"
         )
         self.stdout.write(f"  Bot      : {bot_label}")
-        self.stdout.write("  Owner(s) : " + (", ".join(str(o) for o in owners) or "anyone (add TELEGRAM_OWNER_USER_IDS!)"))
+        self.stdout.write(f"  Owner(s) : {owner_label}")
         self.stdout.write(f"  AI       : {ai_label}")
         self.stdout.write(f"  Website  : {getattr(settings, 'SITE_BASE_URL', '')}")
         self.stdout.write(
