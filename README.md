@@ -1,6 +1,6 @@
 <div align="center">
 
-# ✨ Maira Bijouterie
+#  Maira Bijouterie
 
 **A phone-first jewellery shop for Morocco, in English and Arabic**
 
@@ -14,15 +14,15 @@
 
 ## Features
 
-- 🛒 Cart, quick order and cash on delivery
-- 🔎 Search and filters
+- 🛒 Cart, quick order with cash on delivery
+- 🔎 Search and filters 
 - 🎁 Gift packs, wishlist and reviews
 - 📦 Order tracking
-- 💬 WhatsApp chat
+- 💬 Auto WhatsApp chat 
 - 🌍 English and Arabic
-- 📊 Seller dashboard with orders and stock alerts
-- 🌙 Admin panel in light and dark mode
-- 🤖 Telegram bot that turns supplier posts into products
+- 📊 Seller dashboard with details orders and stock alerts
+- 🌙 Best Admin panel for it
+- 🤖 Telegram bot that turns supplier posts into products 
 
 ## Run it
 
@@ -30,7 +30,7 @@
 pip install -r requirements.txt
 cp .env.example .env              # Windows: copy .env.example .env
 python manage.py migrate
-python seed_demo_products.py      # optional sample products
+python seed_demo_products.py      # optional sample products, without it the app comes empty
 python manage.py runserver
 ```
 
